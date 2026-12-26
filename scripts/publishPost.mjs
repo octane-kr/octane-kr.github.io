@@ -8,6 +8,7 @@ import {
   formatKstTimestamp,
   isValidKstTimestamp,
   isValidPostSection,
+  needsPostCategory,
   metadataPathForSlug,
   postLayoutFrontmatter,
   publicationPendingState,
@@ -68,7 +69,7 @@ const validateDraftMetadata = async (metadata) => {
     throw new Error('Draft metadata requires a non-empty title.');
   }
   if (
-    (metadata.section !== 'scraps' || 'category' in metadata) &&
+    (needsPostCategory(metadata.section) || 'category' in metadata) &&
     (typeof metadata.category !== 'string' || metadata.category.trim() === '')
   ) {
     throw new Error('Draft metadata requires a non-empty category.');
@@ -79,7 +80,7 @@ const validateDraftMetadata = async (metadata) => {
     }
   }
   if (!isValidPostSection(metadata.section)) {
-    throw new Error('Section must be "posts" or "scraps".');
+    throw new Error('Section must be "posts", "scraps" or "ai-math".');
   }
   if (metadata.subcategory && !metadata.category) {
     throw new Error('Subcategory requires a category.');

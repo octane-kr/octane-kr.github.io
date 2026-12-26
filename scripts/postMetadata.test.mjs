@@ -57,17 +57,20 @@ test('content hash changes with reader-visible metadata or body', () => {
   );
 });
 
-test('moving between Posts and Scraps requires revision acknowledgement without invalidating existing Posts', () => {
+test('changing sections requires revision acknowledgement without invalidating existing Posts', () => {
   const originalHash = calculateContentHash(metadata, 'Body');
   assert.equal(calculateContentHash({ ...metadata, section: 'posts' }, 'Body'), originalHash);
   assert.notEqual(calculateContentHash({ ...metadata, section: 'scraps' }, 'Body'), originalHash);
+  const math = calculateContentHash({ ...metadata, section: 'ai-math' }, 'Body');
+  assert.notEqual(math, originalHash);
+  assert.notEqual(math, calculateContentHash({ ...metadata, section: 'scraps' }, 'Body'));
 });
 
 test('post sections reject misspellings and malformed values', () => {
-  for (const value of [undefined, 'posts', 'scraps']) {
+  for (const value of [undefined, 'posts', 'scraps', 'ai-math']) {
     assert.equal(isValidPostSection(value), true);
   }
-  for (const value of ['scrap', 'Scraps', '', null, true, 1, ['scraps']]) {
+  for (const value of ['scrap', 'Scraps', 'ai_math', 'AI Math', '', null, true, 1, ['scraps']]) {
     assert.equal(isValidPostSection(value), false);
   }
 });
@@ -134,6 +137,17 @@ test('Scraps publish without a category, retain revision checks, and require cla
     assert.throws(() => run('createPostDraft.mjs', ['regular', '--title', 'Regular']), /category is required for Posts/);
     assert.throws(() => run('createPostDraft.mjs', ['regular', '--title', 'Regular', '--section', 'posts']), /category is required for Posts/);
     assert.throws(() => run('createPostDraft.mjs', ['orphan', '--title', 'Orphan', '--section', 'scraps', '--subcategory', 'Films']), /Subcategory requires a category/);
+
+    run('createPostDraft.mjs', ['math', '--title', 'Question', '--section', 'ai-math']);
+    await writeFile(path.join(fixture, 'src/drafts/posts/math.md'), 'A question.\n');
+    run('checkPublishedPosts.mjs');
+    run('publishPost.mjs', ['math']);
+    assert.throws(() => run('checkPublishedPosts.mjs'), /waiting for whole-post Lens review/);
+    run('finishPostPublication.mjs', ['math', '--lens-reviewed']);
+    const math = JSON.parse(await readFile(path.join(fixture, 'src/post-metadata/math.json'), 'utf8'));
+    assert.equal(math.section, 'ai-math');
+    assert.equal('category' in math, false);
+    run('checkPublishedPosts.mjs');
 
     run('createPostDraft.mjs', ['example', '--title', 'Example', '--section', 'scraps']);
     const draftPath = path.join(fixture, 'src/drafts/posts/example.md');

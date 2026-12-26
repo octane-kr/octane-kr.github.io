@@ -1,6 +1,7 @@
 ---
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
+import { aiMathPosts } from '../lib/postMetadata';
 
 const {
   title = '코끼리 뿌우',
@@ -25,10 +26,11 @@ const routeSection = pathname === '/scraps' || pathname.startsWith('/scraps/')
           ? 'home'
           : '';
 const activeSection = sectionOverride ?? routeSection;
+const english = activeSection === 'ai-math';
 ---
 
 <!doctype html>
-<html lang="ko">
+<html lang={english ? 'en' : 'ko'}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,11 +43,14 @@ const activeSection = sectionOverride ?? routeSection;
   <body>
     <header class="site-header">
       <div class="site-header-inner">
-        <a class="site-title" href="/blog/">{siteTitle}</a>
-        <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="site-title" href="/blog/" lang="ko">{siteTitle}</a>
+        <nav class="site-nav" aria-label={english ? 'Main navigation' : '주요 메뉴'}>
           <a href="/blog/" aria-current={activeSection === 'home' ? 'page' : undefined}>Home</a>
           <a href="/posts/" aria-current={activeSection === 'posts' ? 'page' : undefined}>Posts</a>
           <a href="/scraps/" aria-current={activeSection === 'scraps' ? 'page' : undefined}>Scraps</a>
+          {aiMathPosts.length > 0 && (
+            <a href="/ai-math/" aria-current={english ? 'page' : undefined}>AI Math</a>
+          )}
           <a href="/projects/" aria-current={activeSection === 'projects' ? 'page' : undefined}>Toys</a>
           <a href="/about/" aria-current={activeSection === 'about' ? 'page' : undefined}>About</a>
         </nav>

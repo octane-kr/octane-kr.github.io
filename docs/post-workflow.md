@@ -60,10 +60,23 @@ limit the review to recent posts or a filename pattern.
   does not authorize splitting or merging prose paragraphs; change them only
   when the author explicitly requests it.
 
-## Posts and Scraps
+## Posts, Scraps and AI Math
 
-- The optional metadata field `section` is either `posts` (the default when
-  omitted) or `scraps`. It is separate from category and publication status.
+- The optional metadata field `section` is `posts` (the default when
+  omitted), `scraps` or `ai-math`. It is separate from category and publication status.
+- AI Math is an English section for questions explored with AI. Use
+  `post:new -- <slug> --title "..." --section ai-math` without a category.
+  Separate the author's contribution, existing work, AI output and the
+  scope of personal verification. The section lives at `/ai-math/` and uses
+  the ordinary `/posts/<slug>/` article URLs. It stays out of Recent Posts,
+  Posts, Scraps and their filters. The navigation link and index only exist
+  when there is a finished entry. No public routing reads draft files.
+- Local preview does not authorize publication. Keep article assets beside
+  the ignored draft in `src/drafts/posts/<slug>/` until publication is requested.
+  During an authorized publication, copy only referenced, reviewed attachments
+  to `public/ai-math/files/<slug>/`. Check the links and follow the normal
+  post and Lens workflow below. English Lens views use the post's own entries
+  and any named scopes.
 - Leave `category` and `subcategory` out of Scraps. Their list and article
   headers do not display classifications. Assign a category when promoting a
   Scrap to a regular Post; Posts still require a registered category.
@@ -132,7 +145,7 @@ npm.cmd run post:new -- <slug> --title "..." --category "..."
 ```
 
 Optional fields are `--subcategory "..."`, `--description "..."`, and
-`--section posts|scraps`. Omit `--category` for a Scrap; it is required for
+`--section posts|scraps|ai-math`. Omit `--category` for Scraps and AI Math. It is required for
 regular Posts. A subcategory always requires a category. The
 command safely resumes an identical partial/existing draft pair, but refuses
 conflicting metadata or a published slug. The Markdown file is empty by design

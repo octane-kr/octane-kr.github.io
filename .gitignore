@@ -25,6 +25,7 @@ pnpm-debug.log*
 
 # local writing drafts and Codex-owned draft metadata
 src/drafts/posts/**
+tmp/ai-math-preview/
 *.codex-write.tmp
 *.codex-write.lock
 

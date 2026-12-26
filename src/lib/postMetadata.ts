@@ -5,7 +5,7 @@ export type PostMetadata = {
   category?: string;
   subcategory?: string;
   description?: string;
-  section?: 'posts' | 'scraps';
+  section?: 'posts' | 'scraps' | 'ai-math';
   contentHash: string;
   workflowState?: 'lens-review-pending';
 };
@@ -25,3 +25,8 @@ export const postMetadataBySlug = Object.fromEntries(
 export const getPostMetadata = (slug: string) => postMetadataBySlug[slug];
 
 export const getPostSection = (metadata?: PostMetadata) => metadata?.section ?? 'posts';
+
+export const aiMathPosts = Object.entries(postMetadataBySlug)
+  .filter(([, post]) => post.section === 'ai-math' && !post.workflowState)
+  .map(([slug, post]) => ({ ...post, slug }))
+  .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug));

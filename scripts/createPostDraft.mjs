@@ -6,6 +6,7 @@ import {
   draftPostPathForSlug,
   draftPostsDir,
   isValidPostSection,
+  needsPostCategory,
   metadataPathForSlug,
   publishedPostPathForSlug,
   readCategoryCatalog,
@@ -14,7 +15,7 @@ import {
 } from './postMetadata.mjs';
 
 const usage =
-  'Usage: npm.cmd run post:new -- <slug> --title "..." [--category "..."] [--subcategory "..."] [--description "..."] [--section posts|scraps] (category is required for Posts)';
+  'Usage: npm.cmd run post:new -- <slug> --title "..." [--category "..."] [--subcategory "..."] [--description "..."] [--section posts|scraps|ai-math] (category is required for Posts)';
 const args = process.argv.slice(2);
 const slug = args.shift();
 
@@ -32,8 +33,8 @@ while (args.length > 0) {
   options[key.slice(2)] = value;
 }
 
-if (!options.title || (options.section !== 'scraps' && !options.category)) throw new Error(usage);
-if (!isValidPostSection(options.section)) throw new Error('Section must be "posts" or "scraps".');
+if (!isValidPostSection(options.section)) throw new Error('Section must be "posts", "scraps" or "ai-math".');
+if (!options.title || (needsPostCategory(options.section) && !options.category)) throw new Error(usage);
 if (options.subcategory && !options.category) throw new Error('Subcategory requires a category.');
 
 const draftPath = draftPostPathForSlug(slug);

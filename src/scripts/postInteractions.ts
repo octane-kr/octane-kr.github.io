@@ -7,7 +7,8 @@ type CommentRow = {
   created_at: string;
 };
 
-const pageSizeErrorMessage = '잠시 후 다시 시도해 주세요.';
+const english = document.documentElement.lang === 'en';
+const pageSizeErrorMessage = english ? 'Please try again later.' : '잠시 후 다시 시도해 주세요.';
 
 const likeControls = Array.from(
   document.querySelectorAll<HTMLElement>('[data-like-control]'),
@@ -113,7 +114,7 @@ const toggleLike = async () => {
 };
 
 const formatCommentDate = (value: string) =>
-  new Date(value).toLocaleString('ko-KR', {
+  new Date(value).toLocaleString(english ? 'en-GB' : 'ko-KR', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -184,11 +185,11 @@ const setupCommentForm = () => {
 
     if (!supabase) return;
 
-    const nickname = nicknameInput?.value.trim() || '익명';
+    const nickname = nicknameInput?.value.trim() || (english ? 'Anonymous' : '익명');
     const body = bodyInput.value.trim();
 
     if (!body) {
-      setCommentMessage('댓글 내용을 입력해 주세요.');
+      setCommentMessage(english ? 'Please enter a comment.' : '댓글 내용을 입력해 주세요.');
       return;
     }
 
@@ -211,7 +212,7 @@ const setupCommentForm = () => {
     }
 
     bodyInput.value = '';
-    setCommentMessage('댓글을 남겼습니다.');
+    setCommentMessage(english ? 'Comment posted.' : '댓글을 남겼습니다.');
     await loadComments();
   });
 };

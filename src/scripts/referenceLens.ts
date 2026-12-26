@@ -1,5 +1,6 @@
 import katex from 'katex';
 import { getLensKeywordResults } from '../lib/referenceLensSearch.js';
+const english = document.documentElement.lang === 'en';
 
 type LensEntry = {
   id: string;
@@ -334,7 +335,7 @@ const renderLensBodyContent = (
     return;
   }
 
-  renderLensBody(root, snippet.body || '(내용 없음)');
+  renderLensBody(root, snippet.body || (english ? '(No content)' : '(내용 없음)'));
 };
 
 const renderSourceLine = (
@@ -345,9 +346,9 @@ const renderSourceLine = (
     sourcePath?: string;
   },
 ) => {
-  const sourceTitle = snippet.sourceTitle || snippet.sourcePath || '알 수 없음';
+  const sourceTitle = snippet.sourceTitle || snippet.sourcePath || (english ? 'Unknown' : '알 수 없음');
 
-  root.replaceChildren('출처: ');
+  root.replaceChildren(english ? 'Source · ' : '출처: ');
 
   if (snippet.sourceHref) {
     const link = document.createElement('a');
@@ -482,14 +483,14 @@ const initReferenceLens = (root: HTMLElement) => {
 
     if (!query.trim()) {
       empty.replaceChildren(
-        '예: G[X] · tree decomposition · Theorem 4.1',
+        english ? 'Type a term or symbol to search.' : '예: G[X] · tree decomposition · Theorem 4.1',
       );
       empty.hidden = false;
       return;
     }
 
     if (groups.length === 0) {
-      empty.textContent = '일치하는 키워드가 없습니다.';
+      empty.textContent = english ? 'No matching terms.' : '일치하는 키워드가 없습니다.';
       empty.hidden = false;
       return;
     }

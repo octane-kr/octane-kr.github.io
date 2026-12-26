@@ -24,7 +24,8 @@ export const toSourcePath = (filePath) =>
 export const isSafeSlug = (slug) => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/u.test(slug);
 export const isReservedPostSlug = (slug) => reservedPostSlugs.has(slug);
 export const isValidPostSection = (value) =>
-  value === undefined || value === 'posts' || value === 'scraps';
+  value === undefined || value === 'posts' || value === 'scraps' || value === 'ai-math';
+export const needsPostCategory = (section) => section !== 'scraps' && section !== 'ai-math';
 
 export const assertSafeSlug = (slug) => {
   if (!isSafeSlug(slug)) {
@@ -62,7 +63,7 @@ export const calculateContentHash = (metadata, markdown) => {
     category: String(metadata.category ?? ''),
     subcategory: String(metadata.subcategory ?? ''),
     // Keep hashes for existing Posts stable while tracking section changes.
-    ...(metadata.section === 'scraps' ? { section: 'scraps' } : {}),
+    ...(metadata.section && metadata.section !== 'posts' ? { section: metadata.section } : {}),
     body: normalizeRevisionBody(authorBody),
   };
   const digest = createHash('sha256').update(JSON.stringify(revision), 'utf8').digest('hex');

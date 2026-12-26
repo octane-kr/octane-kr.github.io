@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="161" viewBox="0 0 720 161" role="img" aria-labelledby="title desc">
+  <title id="title">The six partitions into thirds, grouped by symmetry</title>
+  <desc id="desc">Two sets of parallel strips, then four turns of a T. The single full-length strip of the T has width or height one third.</desc>
+  <style>@media (max-width: 500px) { text { font-size: 29px; } }</style>
+  <defs>
+    <g id="strips" stroke="#203b60" stroke-width="2.1" stroke-linejoin="round">
+      <path fill="#e0ebff" d="M0 0H102V102H0Z"/>
+      <path fill="#a1bef9" d="M34 0H68V102H34Z"/>
+    </g>
+    <g id="tee" stroke="#203b60" stroke-width="2.1" stroke-linejoin="round">
+      <path fill="#e0ebff" d="M0 0H102V102H0Z"/>
+      <path fill="#a1bef9" d="M0 0H102V34H0Z"/>
+      <path fill="none" d="M51 34V102"/>
+    </g>
+  </defs>
+  <use href="#strips" transform="translate(4 4)"/>
+  <use href="#strips" transform="translate(122 4) rotate(90 51 51)"/>
+  <use href="#tee" transform="translate(260 4)"/>
+  <use href="#tee" transform="translate(378 4) rotate(90 51 51)"/>
+  <use href="#tee" transform="translate(496 4) rotate(180 51 51)"/>
+  <use href="#tee" transform="translate(614 4) rotate(270 51 51)"/>
+  <path d="M4 115v6h220v-6M260 115v6h456v-6" stroke="#8d9ebb" fill="none" stroke-width="1.5"/>
+  <g font-family="system-ui,sans-serif" font-size="19" text-anchor="middle" fill="#43536b">
+    <text x="114" y="148">Strips · 2</text><text x="488" y="148">T-junction · 4</text>
+  </g>
+</svg>

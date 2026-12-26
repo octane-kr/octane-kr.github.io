@@ -9,6 +9,7 @@ import {
   isSafeSlug,
   isValidKstTimestamp,
   isValidPostSection,
+  needsPostCategory,
   postLayoutValue,
   postMetadataDir,
   publicationPendingState,
@@ -88,9 +89,9 @@ const assertOptionalString = (metadata, key, sourcePath) => {
 };
 
 const assertCategoryMetadata = (metadata, sourcePath) => {
-  const validCategory = metadata.section === 'scraps'
-    ? assertOptionalString(metadata, 'category', sourcePath)
-    : assertRequiredString(metadata, 'category', sourcePath);
+  const validCategory = needsPostCategory(metadata.section)
+    ? assertRequiredString(metadata, 'category', sourcePath)
+    : assertOptionalString(metadata, 'category', sourcePath);
   const validSubcategory = assertOptionalString(metadata, 'subcategory', sourcePath);
   if (metadata.subcategory && !metadata.category) {
     addError(sourcePath, 'subcategory requires a category');
@@ -111,7 +112,7 @@ const readMetadata = async (filePath) => {
 
 const assertPostSection = (metadata, sourcePath) => {
   if (!isValidPostSection(metadata.section)) {
-    addError(sourcePath, 'section must be "posts" or "scraps" when present');
+    addError(sourcePath, 'section must be "posts", "scraps" or "ai-math" when present');
   }
 };
 

@@ -1,0 +1,67 @@
+---
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import { aiMathPosts } from '../../lib/postMetadata';
+import profile from '../../data/profile.json';
+
+// No index or navigation link until the first entry is published.
+export function getStaticPaths() {
+  return aiMathPosts.length ? [{ params: { page: undefined } }] : [];
+}
+
+const description = 'Mathematical questions that occurred to me and what happened when I explored them with AI.';
+const dates = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Seoul',
+});
+---
+
+<BlogLayout title="AI Math" description={description} activeSection="ai-math">
+  <div class="math-index">
+    <header class="hero">
+      <h1>AI Math</h1>
+      <p>Every now and then, I find myself wondering about some random math problem.
+        These are my notes on what happened when I took those questions to AI.</p>
+      <p>I try to distinguish my own ideas from earlier work and from what the AI came up with.
+        Each post says how much I've checked myself. Some arguments may be wrong,
+        and some results may already be known.</p>
+    </header>
+    <section class="post-list-section" aria-label="Explorations">
+      <div class="post-list">
+        {aiMathPosts.map((post) => (
+          <article class="post-card" data-post-slug={post.slug}>
+            <a class="post-title" href={`/posts/${post.slug}/`}>{post.title}</a>
+            <div class="post-meta">
+              {post.publishedAt
+                ? <time datetime={post.publishedAt}>{dates.format(new Date(post.publishedAt))}</time>
+                : <span>Local preview</span>}
+            </div>
+            {post.description && <p class="post-description">{post.description}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
+    <section class="reuse" id="reuse" aria-labelledby="reuse-title">
+      <h2 id="reuse-title">Feel free to build on this</h2>
+      <p>You're welcome to take any of these questions further. If you'd like to check
+        an AI-generated argument, develop it and publish your findings, please do.
+        You don't need to ask me first, and I don't expect co-authorship just because
+        you found the idea here.</p>
+      <p>If you use something from these notes, please credit
+        <a href="/about/">{profile.name} (Octane)</a> and cite the relevant post.
+        If it simply sparked an idea, a brief mention in the acknowledgments is plenty.</p>
+      <p>And if you do pick up one of these questions, I'd love to
+        <a href={`mailto:${profile.email}`}>hear about it</a>.
+        It would just make me happy to see where a passing thought of mine took someone else.</p>
+    </section>
+  </div>
+</BlogLayout>
+
+<style>
+  .math-index { max-width: 720px; margin: 0 auto; line-height: 1.65; }
+  .hero { margin-bottom: 0; }
+  .hero p { color: var(--text); }
+  .hero p + p { margin-top: 0.8em; color: #4b5563; }
+  .reuse { color: #4b5563; font-size: 0.96rem; }
+  .reuse h2 { margin: 0 0 0.6em; color: var(--text); font-size: 1.25rem; letter-spacing: -0.025em; }
+  .reuse p { margin: 0 0 0.85em; }
+  .reuse a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+</style>

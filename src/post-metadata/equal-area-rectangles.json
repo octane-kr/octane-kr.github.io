@@ -1,0 +1,8 @@
+{
+  "title": "How many ways can you divide a square into rectangles of equal area?",
+  "publishedAt": "2026-12-26T18:42:37+09:00",
+  "updatedAt": "2026-12-26T18:42:37+09:00",
+  "description": "I asked an AI how fast the count grows. At seven pieces, it already disagreed with the OEIS.",
+  "section": "ai-math",
+  "contentHash": "sha256-v1:14dadfe2d0b9baa97c7b257e3e7e431678e9889274dd62cae8a7e0f70c57115c"
+}
