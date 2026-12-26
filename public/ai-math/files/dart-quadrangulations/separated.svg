@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="264" viewBox="0 0 700 264" role="img" aria-labelledby="title desc">
+  <title id="title">When a convex vertex separates R and S</title>
+  <desc id="desc">The left cut crosses the gap between the notches. On the right, erase the temporary segments RS and BR and make the cut BM, with M on RA.</desc>
+  <style>@media(max-width: 480px){text{font-size:31px} polygon{stroke-width:2.8px}}</style>
+  <g stroke="#203b60" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <g transform="translate(2 9)">
+      <polyline points="32,216 166,24 300,216" stroke="#8699b1" stroke-width="1.7" stroke-dasharray="6 5"/>
+      <polygon points="166,24 149,94 32,216 164,216" fill="#dce9fb"/>
+      <polygon points="166,24 164,216 300,216 193,136" fill="#bad6f6"/>
+      <polyline points="166,24 164,216" stroke="#1f59ba" stroke-width="3.6"/>
+      <circle cx="164" cy="216" r="5" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+      <text x="164" y="244" fill="#1f59ba" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">M</text>
+      <text x="166" y="17" fill="#183450" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">A</text>
+      <text x="20" y="234" fill="#183450" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">B</text>
+      <text x="313" y="234" fill="#183450" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">C</text>
+      <text x="209" y="138" fill="#af4824" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">R</text>
+      <text x="133" y="99" fill="#af4824" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">S</text>
+      <circle cx="193" cy="136" r="4.6" fill="#af4824" stroke="white" stroke-width="1.6"/>
+      <circle cx="149" cy="94" r="4.6" fill="#af4824" stroke="white" stroke-width="1.6"/>
+    </g>
+    <g transform="translate(360 9)">
+      <polyline points="32,216 166,24 300,216" stroke="#8699b1" stroke-width="1.7" stroke-dasharray="6 5"/>
+      <polygon points="183.28,95.68 166,24 149,94 32,216" fill="#dce9fb"/>
+      <polygon points="32,216 300,216 193,136 183.28,95.68" fill="#bad6f6"/>
+      <polyline points="32,216 193,136 149,94" stroke="#8699b1" stroke-width="1.8" stroke-dasharray="5 5"/>
+      <polyline points="32,216 183.28,95.68" stroke="#1f59ba" stroke-width="3.6"/>
+      <circle cx="183.28" cy="95.68" r="5" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+      <text x="200.28" y="94.68" fill="#1f59ba" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">M</text>
+      <text x="166" y="17" fill="#183450" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">A</text>
+      <text x="20" y="234" fill="#183450" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">B</text>
+      <text x="313" y="234" fill="#183450" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">C</text>
+      <text x="209" y="138" fill="#af4824" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">R</text>
+      <text x="133" y="99" fill="#af4824" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">S</text>
+      <circle cx="193" cy="136" r="4.6" fill="#af4824" stroke="white" stroke-width="1.6"/>
+      <circle cx="149" cy="94" r="4.6" fill="#af4824" stroke="white" stroke-width="1.6"/>
+    </g>
+
+  </g>
+</svg>

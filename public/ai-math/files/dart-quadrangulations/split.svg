@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="696" height="238" viewBox="0 0 696 238" role="img" aria-labelledby="title desc">
+  <title id="title">Splitting a reflex corner</title>
+  <desc id="desc">All upper edges move to w, and the lower ones stay at v. The two shaded triangles become darts, one reflex at v and the other at w.</desc>
+  <style>@media(max-width: 480px){text{font-size:31px} polygon{stroke-width:2.8px}}</style>
+  <g stroke="#203b60" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <g transform="translate(4 4)">
+      <polygon points="56,222 142,124 30,42" fill="#ffe1bc"/>
+      <polygon points="30,42 142,124 156,14" fill="#f3f6fb"/>
+      <polygon points="156,14 142,124 292,48" fill="#f3f6fb"/>
+      <polygon points="292,48 142,124 188,222" fill="#c4e9df"/>
+      <polyline points="8,124 314,124" stroke="#667d9d" stroke-width="1.85" stroke-dasharray="7 6"/>
+      <circle cx="142" cy="124" r="5.4" fill="#203b60" stroke="white" stroke-width="1.6"/>
+      <text x="134" y="155" fill="#183450" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">v</text>
+    </g>
+      <polyline points="328,112 365,112" stroke="#8699b1" stroke-width="2.8"/>
+      <polyline points="355,103 365,112 355,121" stroke="#8699b1" stroke-width="2.8"/>
+    <g transform="translate(370 4)">
+      <polygon points="56,222 142,124 198,124 30,42" fill="#ffe1bc"/>
+      <polygon points="30,42 198,124 156,14" fill="#f3f6fb"/>
+      <polygon points="156,14 198,124 292,48" fill="#f3f6fb"/>
+      <polygon points="292,48 198,124 142,124 188,222" fill="#c4e9df"/>
+      <polyline points="8,124 314,124" stroke="#667d9d" stroke-width="1.85" stroke-dasharray="7 6"/>
+      <polyline points="142,124 198,124" stroke="#1f59ba" stroke-width="4.8"/>
+      <circle cx="198" cy="124" r="5.6" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+      <text x="207" y="154" fill="#1f59ba" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">w</text>
+      <circle cx="142" cy="124" r="5.4" fill="#203b60" stroke="white" stroke-width="1.6"/>
+      <text x="134" y="155" fill="#183450" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="25" stroke="white" stroke-width="3.4" paint-order="stroke">v</text>
+    </g>
+
+  </g>
+</svg>

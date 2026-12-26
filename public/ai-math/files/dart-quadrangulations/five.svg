@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="444" height="337" viewBox="0 0 444 337" role="img" aria-labelledby="title desc">
+  <title id="title">Five darts without a two-way junction</title>
+  <desc id="desc">Join the corners of the outer dart ABCD to the corresponding corners of the inner dart abcd. Each blue point is a corner of exactly three pieces.</desc>
+  <g stroke="#203b60" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <polygon points="222,36 38,312 222,151 130,197" fill="#e5effc"/>
+      <polygon points="38,312 222,220 314,243 222,151" fill="#c4e9df"/>
+      <polygon points="222,220 406,312 222,82 314,243" fill="#d8e6fa"/>
+      <polygon points="406,312 222,36 130,197 222,82" fill="#9abfed"/>
+      <polygon points="130,197 222,151 314,243 222,82" fill="#ffe1bc"/>
+      <polyline points="222,36 130,197" stroke="#203b60" stroke-width="2.5"/>
+      <polyline points="38,312 222,151" stroke="#203b60" stroke-width="2.5"/>
+      <polyline points="222,220 314,243" stroke="#203b60" stroke-width="2.5"/>
+      <polyline points="406,312 222,82" stroke="#203b60" stroke-width="2.5"/>
+      <polygon points="130,197 222,151 314,243 222,82" fill="none" stroke="#1f59ba" stroke-width="2.9"/>
+      <circle cx="130" cy="197" r="5.55" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+      <circle cx="222" cy="151" r="5.55" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+      <circle cx="314" cy="243" r="5.55" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+      <circle cx="222" cy="82" r="5.55" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+      <text x="222" y="22.04" fill="#203b60" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="22" stroke="white" stroke-width="3.4" paint-order="stroke">A</text>
+      <text x="20" y="324.04" fill="#203b60" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="22" stroke="white" stroke-width="3.4" paint-order="stroke">B</text>
+      <text x="222" y="248.04" fill="#203b60" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="22" stroke="white" stroke-width="3.4" paint-order="stroke">C</text>
+      <text x="424" y="324.04" fill="#203b60" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="22" stroke="white" stroke-width="3.4" paint-order="stroke">D</text>
+      <text x="164" y="173.36" fill="#1f59ba" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="23" stroke="white" stroke-width="3.4" paint-order="stroke">a</text>
+      <text x="222" y="179.36" fill="#1f59ba" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="23" stroke="white" stroke-width="3.4" paint-order="stroke">b</text>
+      <text x="332" y="250.36" fill="#1f59ba" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="23" stroke="white" stroke-width="3.4" paint-order="stroke">c</text>
+      <text x="222" y="114.36" fill="#1f59ba" text-anchor="middle" font-family="Cambria, Georgia, Times New Roman, serif" font-style="italic" font-size="23" stroke="white" stroke-width="3.4" paint-order="stroke">d</text>
+
+  </g>
+</svg>

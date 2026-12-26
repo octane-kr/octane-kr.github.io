@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="666" height="220" viewBox="0 0 666 220" role="img" aria-labelledby="title desc">
+  <title id="title">One point makes three darts</title>
+  <desc id="desc">The two dashed diagonals leave the hexagon. The horizontal one gives two convex pieces. Three segments from an interior point give three darts.</desc>
+  <g stroke="#203b60" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <g transform="translate(12 10)">
+      <polygon points="0,200 280,200 182,142 280,0 0,0 98,142" fill="#f3f6fb"/>
+      <polyline points="0,200 280,0" stroke="#af4824" stroke-width="2.3" stroke-dasharray="7 6"/>
+      <polyline points="0,0 280,200" stroke="#af4824" stroke-width="2.3" stroke-dasharray="7 6"/>
+      <polyline points="98,142 182,142" stroke="#203b60" stroke-width="2.6"/>
+      <circle cx="182" cy="142" r="4.6" fill="#af4824" stroke="white" stroke-width="1.6"/>
+      <circle cx="98" cy="142" r="4.6" fill="#af4824" stroke="white" stroke-width="1.6"/>
+    </g>
+    <g transform="translate(374 10)">
+      <polygon points="0,200 280,200 182,142 186,112" fill="#cce0fa"/>
+      <polygon points="182,142 280,0 0,0 186,112" fill="#c4e9df"/>
+      <polygon points="0,0 98,142 0,200 186,112" fill="#dce9fb"/>
+      <polyline points="0,200 186,112 182,142" stroke="#1f59ba" stroke-width="3.7"/>
+      <polyline points="186,112 0,0" stroke="#1f59ba" stroke-width="3.7"/>
+      <circle cx="182" cy="142" r="4.6" fill="#af4824" stroke="white" stroke-width="1.6"/>
+      <circle cx="98" cy="142" r="4.6" fill="#af4824" stroke="white" stroke-width="1.6"/>
+      <circle cx="186" cy="112" r="5.3" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+    </g>
+
+  </g>
+</svg>

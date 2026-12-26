@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="776" height="262" viewBox="0 0 776 262" role="img" aria-labelledby="title desc">
+  <title id="title">A pentagon moves twice</title>
+  <desc id="desc">Orange shows the pentagon, green the triangle and blue the darts. First the middle dart takes the bend. The triangle takes the second bend, leaving five darts.</desc>
+  <g stroke="#203b60" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <g transform="translate(-5 4)">
+      <polygon points="70,112 175,112 237,165 126,5 10,165" fill="#ffe1bc"/>
+      <polygon points="70,112 175,112 146,240 125,184" fill="#dce9fb"/>
+      <polygon points="175,112 237,250 146,240" fill="#c4e9df"/>
+      <polyline points="70,112 175,112" stroke="#1f59ba" stroke-width="3.75"/>
+    </g>
+      <polyline points="226,104 257,104" stroke="#8699b1" stroke-width="2.8"/>
+      <polyline points="247,95 257,104 247,113" stroke="#8699b1" stroke-width="2.8"/>
+    <g transform="translate(264 4)">
+      <polygon points="126,5 10,165 70,112 122.5,136" fill="#dce9fb"/>
+      <polygon points="126,5 122.5,136 175,112 237,165" fill="#bad6f6"/>
+      <polygon points="70,112 122.5,136 175,112 146,240 125,184" fill="#ffe1bc"/>
+      <polygon points="175,112 237,250 146,240" fill="#c4e9df"/>
+      <polyline points="70,112 175,112" stroke="#8699b1" stroke-width="1.9" stroke-dasharray="5 5"/>
+      <polyline points="70,112 122.5,136 175,112" stroke="#1f59ba" stroke-width="3.5"/>
+      <polyline points="122.5,136 126,5" stroke="#1f59ba" stroke-width="3.5"/>
+      <circle cx="122.5" cy="136" r="4.9" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+    </g>
+      <polyline points="495,104 526,104" stroke="#8699b1" stroke-width="2.8"/>
+      <polyline points="516,95 526,104 516,113" stroke="#8699b1" stroke-width="2.8"/>
+    <g transform="translate(533 4)">
+      <polygon points="126,5 10,165 70,112 122.5,136" fill="#dce9fb"/>
+      <polygon points="126,5 122.5,136 175,112 237,165" fill="#bad6f6"/>
+      <polygon points="70,112 122.5,136 175,112 178,185" fill="#cce0fa"/>
+      <polygon points="70,112 178,185 146,240 125,184" fill="#bad6f6"/>
+      <polygon points="175,112 178,185 146,240 237,250" fill="#dce9fb"/>
+      <polyline points="175,112 146,240" stroke="#8699b1" stroke-width="1.9" stroke-dasharray="5 5"/>
+      <polyline points="175,112 178,185 146,240" stroke="#1f59ba" stroke-width="3.5"/>
+      <polyline points="70,112 178,185" stroke="#1f59ba" stroke-width="3.5"/>
+      <circle cx="178" cy="185" r="4.9" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+    </g>
+
+  </g>
+</svg>

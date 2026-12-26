@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="684" height="165" viewBox="0 0 684 165" role="img" aria-labelledby="title desc">
+  <title id="title">One dart, two darts, five darts</title>
+  <desc id="desc">Each new cut runs between the same two wing tips and has one bend in the middle. More cuts can be added in the same way.</desc>
+  <g stroke="#203b60" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <g transform="translate(5 10)">
+      <polygon points="96,0 0,144 96,96 192,144" fill="#dce9fb"/>
+      <polygon points="96,0 0,144 96,96 192,144" fill="none"/>
+    </g>
+      <polyline points="199,76 235,76" stroke="#8699b1" stroke-width="2.8"/>
+      <polyline points="225,67 235,76 225,85" stroke="#8699b1" stroke-width="2.8"/>
+    <g transform="translate(246 10)">
+      <polygon points="96,0 0,144 96,48 192,144" fill="#bad6f6"/>
+      <polygon points="96,48 0,144 96,96 192,144" fill="#dce9fb"/>
+      <polyline points="0,144 96,48 192,144" stroke="#1f59ba" stroke-width="2.4"/>
+      <polygon points="96,0 0,144 96,96 192,144" fill="none"/>
+      <circle cx="96" cy="48" r="3.45" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+    </g>
+      <polyline points="440,76 476,76" stroke="#8699b1" stroke-width="2.8"/>
+      <polyline points="466,67 476,76 466,85" stroke="#8699b1" stroke-width="2.8"/>
+    <g transform="translate(487 10)">
+      <polygon points="96,0 0,144 96,19.199999999999996 192,144" fill="#9fbeee"/>
+      <polygon points="96,19.199999999999996 0,144 96,38.39999999999999 192,144" fill="#bdd4f5"/>
+      <polygon points="96,38.39999999999999 0,144 96,57.599999999999994 192,144" fill="#d9e7fb"/>
+      <polygon points="96,57.599999999999994 0,144 96,76.80000000000001 192,144" fill="#b8e2db"/>
+      <polygon points="96,76.80000000000001 0,144 96,96 192,144" fill="#d8f2eb"/>
+      <polyline points="0,144 96,19.199999999999996 192,144" stroke="#1f59ba" stroke-width="2.4"/>
+      <polyline points="0,144 96,38.39999999999999 192,144" stroke="#1f59ba" stroke-width="2.4"/>
+      <polyline points="0,144 96,57.599999999999994 192,144" stroke="#1f59ba" stroke-width="2.4"/>
+      <polyline points="0,144 96,76.80000000000001 192,144" stroke="#1f59ba" stroke-width="2.4"/>
+      <polygon points="96,0 0,144 96,96 192,144" fill="none"/>
+      <circle cx="96" cy="19.199999999999996" r="3.45" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+      <circle cx="96" cy="38.39999999999999" r="3.45" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+      <circle cx="96" cy="57.599999999999994" r="3.45" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+      <circle cx="96" cy="76.80000000000001" r="3.45" fill="#1f59ba" stroke="white" stroke-width="1.6"/>
+    </g>
+
+  </g>
+</svg>
