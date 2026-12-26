@@ -40,7 +40,9 @@ Deno.serve(async (request) => {
     const contestIds = parseContestIds(body?.contestIds);
     const formulaVersion = parseFormulaVersion(body?.formulaVersion);
 
-    const { data, error } = await supabase
+    const data = [];
+    for (let offset=0; ; offset+=500) {
+    const { data: page, error } = await supabase
       .from("cf_performance_estimates")
       .select([
         "handle",
@@ -58,11 +60,16 @@ Deno.serve(async (request) => {
       ].join(","))
       .eq("formula_version", formulaVersion)
       .in("handle_key", handles.map((handle) => handle.toLowerCase()))
-      .in("contest_id", contestIds);
+      .in("contest_id", contestIds)
+      .order("contest_id").order("handle_key").range(offset, offset+499);
 
     if (error) throw new Error(error.message);
 
-    const rows = (data || []).map((row) => ({
+    if (!page?.length) break;
+    data.push(...page);
+    if (page.length < 500) break;
+    }
+    const rows = data.map((row: any) => ({
       handle: row.handle,
       contestId: row.contest_id,
       contestName: row.contest_name,
@@ -70,7 +77,8 @@ Deno.serve(async (request) => {
       rank: row.rank,
       participantCount: row.participant_count,
       performance: row.performance,
-      performanceLabel: formatPerformance(row.performance),
+      performanceLabel: row.performance >= 6000 ? '>6,000' : formatPerformance(row.performance),
+      capped: row.performance >= 6000,
       oldRating: row.old_rating,
       newRating: row.new_rating,
       ratingDelta: row.rating_delta,

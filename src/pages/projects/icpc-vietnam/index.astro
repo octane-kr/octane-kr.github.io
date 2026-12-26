@@ -12,7 +12,7 @@ const years = [...new Set(icpcVietnamContests.map((contest) => contest.year))];
   <article class="vietnam-archive">
     <header class="vietnam-archive-header">
       <h1>베트남 ICPC 아카이브</h1>
-      <p>업솔빙과 시점별 스코어보드가 함께 남아 있는 대회를 모았습니다.</p>
+      <p>{icpcVietnamContests.length}개 대회를 연도별로 모았습니다. 제출 기록이 있는 대회는 오답과 프리즈 중 제출도 볼 수 있습니다.</p>
     </header>
 
     <div class="vietnam-year-list">
@@ -24,7 +24,11 @@ const years = [...new Set(icpcVietnamContests.map((contest) => contest.year))];
               .filter((contest) => contest.year === year)
               .map((contest) => (
                 <div class="vietnam-contest-row">
-                  <h3>{contest.stage}</h3>
+                  <h3>{contest.stage}
+                    {contest.scoreboards[0].hasReplay && <small>제출 기록</small>}
+                    {contest.scoreboards[0].preliminary && <small>잠정 순위</small>}
+                    {contest.contestMinutes !== 300 && <small>{Math.floor(contest.contestMinutes / 60)}:{String(contest.contestMinutes % 60).padStart(2,'0')}</small>}
+                  </h3>
                   <nav aria-label={`${year} ${contest.stage} 링크`}>
                     <a href={contest.upsolveUrl} target="_blank" rel="noreferrer">
                       업솔빙<span aria-hidden="true">↗</span>
@@ -113,6 +117,8 @@ const years = [...new Set(icpcVietnamContests.map((contest) => contest.year))];
     line-height: 1.45;
     letter-spacing: 0;
   }
+
+  .vietnam-contest-row small { font-size: 12px; font-weight: 400; margin-left: 10px; color: #606976; white-space: nowrap; }
 
   .vietnam-contest-row nav {
     display: flex;

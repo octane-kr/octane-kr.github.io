@@ -1,5 +1,28 @@
 # Projects / UCPC Dynamic Scoreboard Plan
 
+## Current behavior (2026-12-26)
+
+Toys keeps the original /ucpc-scoreboard/ URL. The control panel lives in
+src/components/ContestBoard.astro. The UCPC adapter loads one archived file
+at a time. The Vietnam adapter uses the same table and time controls.
+Scoring and presentation live in public/scoreboard/standings.js and board.js.
+
+Keep the initial display at zero. Links may select a contest and freeze
+policy only. Reject durations above the contest length even on clock rollover.
+Typing, refreshing the device clock, searching and switching modes do not
+apply draft times. Enter and 보기 apply both fields. 지금 보기 explicitly
+samples and applies the clock. There is no automatic playback or submission
+entry. Keep pins and search local to the current selection.
+
+For custom freezes, hide runs from the specified minute onward. A freeze at
+the finish is equivalent to no freeze. When an archive has consistent freeze
+flags, 원본 프리즈 instead uses each run's actual flag, including split minutes.
+Do not infer an exact historical cutoff from the first flagged run. Unranked
+overlay rows remain excluded from ranks, problem totals and first solves.
+
+Run node --test scripts/toys.test.mjs before deployment. The notes below
+describe the original implementation and subsequent changes.
+
 ## Goal
 
 Maintain the deployed UCPC scoreboard tool as the first entry in a broader `Projects` area, under the project name `UCPC 동적 스코어보드`, then commit only the files needed for that feature.

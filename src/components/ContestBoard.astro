@@ -1,0 +1,72 @@
+---
+import '../styles/contestBoard.css';
+const { scoreboard = null } = Astro.props;
+const version = Date.now().toString(36);
+const folder = scoreboard ? '/projects/icpc-vietnam/' : '/ucpc-scoreboard/';
+const title = scoreboard ? scoreboard.label : 'UCPC 동적 스코어보드';
+---
+<article class="board" data-board data-version={version} data-slug={scoreboard?.slug}>
+  {scoreboard && <a class="board-back" href="/projects/icpc-vietnam/">← 베트남 ICPC 아카이브</a>}
+  <header>
+    <h1>{title}</h1>
+    <nav aria-label="대회 자료">
+      {scoreboard && <a href={scoreboard.upsolveUrl} target="_blank" rel="noreferrer">업솔빙 ↗</a>}
+      <a data-source href={scoreboard?.sourceUrl ?? 'https://static.ucpc.me/archive/ucpc/'} target="_blank" rel="noreferrer">원본 순위표 ↗</a>
+      <button data-share type="button">링크 복사</button>
+      <button data-help type="button" aria-expanded="false" aria-controls="board-guide">사용법</button>
+    </nav>
+  </header>
+  <div id="board-guide" hidden>
+    <p>경과 시간과 프리즈는 시작 후 지난 시간입니다. {scoreboard ? 'H:MM, H:MM:SS' : 'H:MM'} 또는 분으로 입력하고 보기나 Enter로 적용하세요. 프리즈를 비우면 선택한 시점까지의 결과를 표시합니다.</p>
+    <p>시각으로 계산에서 시작 시각을 한 번 입력하면 지금 보기로 기기 시각까지 갱신할 수 있습니다. ↻는 입력란만 바꿉니다. 복사한 링크는 항상 0:00에서 시작합니다.</p>
+    <p>별표로 팀을 고정하고 주변 순위를 확인하세요. 팀을 누르면 문제별 기록이 펼쳐집니다. +3은 세 번째 시도에 정답, −2는 오답 두 번, ?는 프리즈 중 제출입니다. 입력한 프리즈 시점부터 판정을 가립니다.</p>
+    {scoreboard && <p>중간 순위는 해결 수, 패널티, 마지막 정답 분 순으로 계산합니다. 마지막에는 원본 순위를 따르며 참가 자격은 원본의 최종 판정 기준입니다.</p>}
+  </div>
+  <div class="board-choice">
+    {!scoreboard && <select data-contest aria-label="대회"></select>}
+    <div data-meta role="status">불러오는 중…</div>
+    {scoreboard?.preliminary && <span>원본 잠정 순위</span>}
+  </div>
+  <fieldset data-controls disabled>
+    <div class="board-bar">
+      <div class="board-modes" role="group" aria-label="시간 입력 방식">
+        <button data-mode="elapsed" aria-pressed="true">직접 입력</button>
+        <button data-mode="clock" aria-pressed="false">시각으로 계산</button>
+      </div>
+      <div class="board-time" data-elapsed-fields>
+        <label>경과 시간<input data-elapsed type="text" value="0:00" autocomplete="off" /></label>
+      </div>
+      <div class="board-time" data-clock-fields hidden>
+        <label>시작 시각<input data-start type="time" autocomplete="off" /></label>
+        <div class="board-clock-wrap"><label for="board-clock">현재 시각</label><span class="board-clock"><input id="board-clock" data-clock type="time" autocomplete="off" /><button aria-label="현재 시각으로 갱신" title="현재 시각만 채우기" data-refresh>↻</button></span></div>
+      </div>
+      <label class="board-freeze">프리즈 시점
+        <input data-freeze type="text" placeholder="없음" autocomplete="off" />
+      </label>
+      <div class="board-actions"><button data-apply>보기</button><button data-now hidden>지금 보기</button></div>
+    </div>
+    <div class="board-options">
+      <label data-original-wrap hidden><input type="checkbox" data-original /> 원본 프리즈</label>
+      <span data-freeze-caption></span>
+    </div>
+    <div class="board-tools">
+      <strong aria-live="polite" data-applied></strong>
+      <div class="board-search">
+        <input type="search" aria-label="팀 검색" data-search placeholder={scoreboard ? '팀명·소속 검색' : '팀명·멤버 검색'} autocomplete="off" />
+        <button data-near aria-pressed="false" hidden>주변 순위</button>
+        <button data-wide aria-pressed="false">전체 표</button>
+      </div>
+    </div>
+  </fieldset>
+  <p data-error role="alert" hidden></p>
+  <div class="board-scroll" data-scroll tabindex="0" aria-label="시점별 순위표">
+    <table aria-label={title}>
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="board-note" data-note></p>
+</article>
+{!scoreboard && <script is:inline src={folder + 'data/manifest.js?v=' + version}></script>}
+{!scoreboard && <script is:inline src={folder + 'data/unofficial-overlays.js?v=' + version}></script>}
+<script is:inline type="module" src={folder + 'app.js?v=' + version}></script>

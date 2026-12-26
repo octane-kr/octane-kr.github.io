@@ -79,6 +79,10 @@ Deno.serve(async (request) => {
       });
     }
 
+    if (method === "user.rating" || method === "user.info") {
+      const normalized = await compactHistory(method, params, now.getTime());
+      if (normalized) return json({status:"OK",cached:true,...normalized});
+    }
     if (cacheOnly) {
       return json({ status: "MISS", cached: false }, 404);
     }
@@ -92,7 +96,13 @@ Deno.serve(async (request) => {
       throw new Error("Unexpected Codeforces response.");
     }
 
-    const expiresAt = new Date(now.getTime() + ttlSeconds * 1000).toISOString();
+    // Never cache a full submission record for the touched-contest lookup.
+    if (method === "user.status") {
+      payload.result = payload.result.map((r: any) => ({ id: r.id, contestId: r.contestId }));
+    }
+    const recent = method === "contest.ratingChanges" &&
+      Number(payload.result[0]?.ratingUpdateTimeSeconds) > now.getTime()/1000 - days(10);
+    const expiresAt = new Date(now.getTime() + (recent ? Math.min(ttlSeconds,hours(12)) : ttlSeconds) * 1000).toISOString();
     const { error: cacheWriteError } = await supabase
       .from("cf_api_cache")
       .upsert({
@@ -124,6 +134,28 @@ Deno.serve(async (request) => {
   }
 });
 
+async function compactHistory(method:string, params:Record<string,string>, now:number) {
+  const since = new Date(now - 3600000).toISOString();
+  if (method === 'user.rating') {
+    const {data,error} = await supabase.from('cf_handle_rating_history')
+      .select('contest_id,contest_name,handle,rank,old_rating,new_rating,rating_update_time_seconds,refreshed_at')
+      .eq('handle_key',params.handle.toLowerCase()).gt('refreshed_at',since).order('history_index');
+    if (error || !data?.length || data.length >= 1000) return null;
+    const fetchedAt = data[0].refreshed_at;
+    return {fetchedAt, expiresAt:new Date(Date.parse(fetchedAt)+3600000).toISOString(),
+      result:data.map(r=>({contestId:r.contest_id,contestName:r.contest_name,handle:r.handle,rank:r.rank,
+        oldRating:r.old_rating,newRating:r.new_rating,ratingUpdateTimeSeconds:r.rating_update_time_seconds}))};
+  }
+  const handles=params.handles.toLowerCase().split(';');
+  const {data,error}=await supabase.from('cf_handles')
+    .select('handle_key,handle,rank,rating,max_rating,last_info_refresh_at')
+    .in('handle_key',handles).gt('last_info_refresh_at',since);
+  if (error || !data?.length || data.length!==handles.length) return null;
+  const fetchedAt=data.map(t=>t.last_info_refresh_at).sort()[0];
+  const keyed=new Map(data.map(r=>[r.handle_key,{handle:r.handle,rank:r.rank,rating:r.rating??undefined,maxRating:r.max_rating??undefined}]));
+  return {fetchedAt,expiresAt:new Date(Date.parse(fetchedAt)+3600000).toISOString(),result:handles.map(k=>keyed.get(k))};
+}
+
 async function fetchCodeforces(method: string, params: Record<string, string>) {
   const url = new URL(method, API_BASE);
   for (const [key, value] of Object.entries(params)) {
@@ -131,6 +163,7 @@ async function fetchCodeforces(method: string, params: Record<string, string>) {
   }
 
   const response = await fetch(url, {
+    signal: AbortSignal.timeout(18000),
     headers: {
       "Accept": "application/json",
       "User-Agent": "kokiri-blog-codeforces-lab-cache/1.0",
@@ -190,6 +223,7 @@ function validateParams(method: string, params: Record<string, string>) {
       .split(";")
       .map((handle) => handle.trim())
       .filter(Boolean);
+    handles.forEach(requireHandle);
     if (handles.length === 0 || handles.length > 50) {
       throw new Error("user.info requires 1 to 50 handles.");
     }

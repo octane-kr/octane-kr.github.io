@@ -4,14 +4,7 @@ const API_BASE = "https://codeforces.com/api/";
 const REQUEST_GAP_MS = 2100;
 const MAX_RUNTIME_MS = 125000;
 const DEFAULT_BATCH_SIZE = 20;
-const FORMULA_VERSION = 1;
-const MIN_RATING = -500;
-const MAX_RATING = 6000;
-const RATING_RANGE = MAX_RATING - MIN_RATING;
-const NEW_DEFAULT_RATING = 1400;
-const NEW_ACCOUNT_POLICY_START_SECONDS = Date.UTC(2020, 4, 24, 17, 14) / 1000;
-const NEW_ACCOUNT_DISPLAY_BONUSES = [500, 350, 250, 150, 100, 50];
-const NEW_ACCOUNT_HIDDEN_OFFSETS = [1400, 900, 550, 300, 150, 50];
+import { FORMULA_VERSION, estimateContestPerformance } from '../_shared/performance.js';
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -32,11 +25,6 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-
-const lossProbabilityCache = new Float64Array(2 * RATING_RANGE + 1);
-for (let diff = -RATING_RANGE; diff <= RATING_RANGE; diff += 1) {
-  lossProbabilityCache[diff + RATING_RANGE] = 1 / (1 + Math.pow(10, diff / 400));
-}
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
@@ -82,7 +70,14 @@ Deno.serve(async (request) => {
     });
   }
 
-  const batchSize = clampInteger(Number(body?.batchSize || DEFAULT_BATCH_SIZE), 1, 40);
+  if (!isAuthorizedManualRequest(request)) {
+    const ticket = request.headers.get('x-cf-dispatch');
+    if (!ticket) return json({status:'FAILED'}, 401);
+    const { data, error } = await supabase.from('cf_warm_dispatch').delete()
+      .eq('token',ticket).gt('expires_at',new Date().toISOString()).select('token').maybeSingle();
+    if (error || !data) return json({status:'FAILED'}, 401);
+  }
+  const batchSize = clampInteger(Number(body?.batchSize || DEFAULT_BATCH_SIZE), 1, 20);
   const summary = {
     processed: 0,
     completed: 0,
@@ -109,7 +104,7 @@ Deno.serve(async (request) => {
       await completeTask(task.id);
       summary.completed += 1;
     } catch (error) {
-      await failTask(task.id, error);
+      await failTask(task.id, error, task.attempts);
       summary.failed += 1;
     }
 
@@ -160,6 +155,7 @@ async function lockTask(id: number) {
     })
     .eq("id", id)
     .is("done_at", null)
+    .or('locked_at.is.null,locked_at.lt.' + new Date(Date.now() - 15 * 60 * 1000).toISOString())
     .select("id")
     .maybeSingle();
 
@@ -180,13 +176,13 @@ async function completeTask(id: number) {
   if (error) throw new Error(`Queue complete failed: ${error.message}`);
 }
 
-async function failTask(id: number, error: unknown) {
+async function failTask(id: number, error: unknown, attempts: number) {
   const message = error instanceof Error ? error.message : String(error);
   await supabase
     .from("cf_cache_warm_queue")
     .update({
       locked_at: null,
-      run_after: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+      run_after: new Date(Date.now() + Math.min(1440, 30 * 2 ** Math.min(attempts, 6)) * 60 * 1000).toISOString(),
       last_error: message.slice(0, 1000),
       updated_at: new Date().toISOString(),
     })
@@ -244,6 +240,7 @@ async function refreshHandleInfo(handle: string) {
 async function refreshHandleRating(handle: string) {
   requireHandle(handle);
   const history = await fetchCodeforces("user.rating", { handle });
+  if (!Array.isArray(history)) throw new Error('Invalid history');
   const canonicalHandle = history[0]?.handle || handle;
   const handleKey = normalizeHandle(canonicalHandle);
 
@@ -272,27 +269,10 @@ async function refreshHandleRating(handle: string) {
     refreshed_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   }));
-  await upsertChunks("cf_handle_rating_history", ratingRows);
-
-  const touchedRows = history.map((change: any) => ({
-    handle_key: handleKey,
-    handle: change.handle || canonicalHandle,
-    contest_id: Number(change.contestId),
-    source: "rating",
-    last_seen_at: new Date().toISOString(),
-  }));
-  await upsertChunks("cf_touched_contests", touchedRows);
-
-  for (const change of history) {
-    const contestId = Number(change.contestId);
-    if (!Number.isFinite(contestId)) continue;
-    await enqueueTask(
-      `contest-performance:${FORMULA_VERSION}:${contestId}`,
-      "contest-performance",
-      { contestId, formulaVersion: FORMULA_VERSION },
-      50,
-    );
-  }
+  const {error} = await supabase.rpc('sync_cf_lab_history', {
+    p_key: handleKey, p_rows: ratingRows, p_version: FORMULA_VERSION,
+  });
+  if (error) throw new Error(error.message);
 }
 
 async function refreshContestPerformance(contestId: number) {
@@ -309,8 +289,15 @@ async function refreshContestPerformance(contestId: number) {
   if (!watchedRows || watchedRows.length === 0) return;
 
   const ratingChanges = await fetchCodeforces("contest.ratingChanges", { contestId: String(contestId) });
-  const rows = estimateContestPerformance(ratingChanges, watchedRows).map((row) => ({
-    handle_key: row.handleKey,
+  const context = new Map(watchedRows.map(t => [
+    contestId + ':' + t.handle_key, {historyIndex:t.history_index},
+  ]));
+  const estimates = estimateContestPerformance(ratingChanges, {
+    contestId, contestName: watchedRows[0].contest_name,
+    ratingUpdateTimeSeconds: watchedRows[0].rating_update_time_seconds,
+  }, new Set(watchedRows.map(t=>t.handle_key)), context);
+  const rows = estimates.map((row) => ({
+    handle_key: normalizeHandle(row.handle),
     handle: row.handle,
     contest_id: row.contestId,
     formula_version: FORMULA_VERSION,
@@ -319,7 +306,7 @@ async function refreshContestPerformance(contestId: number) {
     participant_count: row.participantCount,
     old_rating: row.oldRating,
     new_rating: row.newRating,
-    rating_delta: row.ratingDelta,
+    rating_delta: row.officialDelta,
     contest_name: row.contestName,
     rating_update_time_seconds: row.ratingUpdateTimeSeconds,
     computed_at: new Date().toISOString(),
@@ -327,164 +314,7 @@ async function refreshContestPerformance(contestId: number) {
   }));
 
   await upsertChunks("cf_performance_estimates", rows);
-}
-
-function estimateContestPerformance(ratingChanges: any[], watchedRows: any[]) {
-  if (!Array.isArray(ratingChanges) || ratingChanges.length === 0) return [];
-  const watchedByHandle = new Map(watchedRows.map((row) => [String(row.handle_key), row]));
-  const selectedHandles = new Set(watchedByHandle.keys());
-
-  const contestants = ratingChanges
-    .filter((change) => change && change.handle && Number.isFinite(Number(change.rank)))
-    .map((change) => {
-      const handleKey = normalizeHandle(change.handle);
-      const watched = watchedByHandle.get(handleKey) || null;
-      const ratingUpdateTimeSeconds = Number(watched?.rating_update_time_seconds || 0);
-      const historyIndex = Number.isInteger(Number(watched?.history_index)) ? Number(watched.history_index) : null;
-      const oldRating = Number(change.oldRating) || 0;
-      const displayBonus = newAccountDisplayBonus(ratingUpdateTimeSeconds, historyIndex);
-      return {
-        handle: change.handle,
-        handleKey,
-        rank: Number(change.rank),
-        oldRating,
-        newRating: Number(change.newRating) || 0,
-        historyIndex,
-        displayBonus,
-        effectiveRating: adjustedOldRating(oldRating, ratingUpdateTimeSeconds, historyIndex),
-        rawDelta: 0,
-        predictedDelta: 0,
-      };
-    });
-
-  if (contestants.length === 0) return [];
-
-  const ratingCounts = new Map<number, number>();
-  for (const contestant of contestants) {
-    const rating = clampInteger(contestant.effectiveRating, MIN_RATING, MAX_RATING);
-    contestant.effectiveRating = rating;
-    ratingCounts.set(rating, (ratingCounts.get(rating) || 0) + 1);
-  }
-
-  const seedBase = buildSeedBase(ratingCounts);
-  const seedForRating = (rating: number, ownRating: number) => {
-    const bounded = clampInteger(rating, MIN_RATING, MAX_RATING);
-    return seedBase[bounded - MIN_RATING] - lossProbability(bounded, ownRating);
-  };
-  const rankToRating = (rank: number, ownRating: number) => {
-    if (seedForRating(MIN_RATING, ownRating) < rank) return MIN_RATING;
-    if (seedForRating(MAX_RATING, ownRating) >= rank) return MAX_RATING;
-    let low = MIN_RATING;
-    let high = MAX_RATING;
-    while (low < high) {
-      const mid = Math.floor((low + high + 1) / 2);
-      if (seedForRating(mid, ownRating) >= rank) low = mid;
-      else high = mid - 1;
-    }
-    return low;
-  };
-  const calculateDelta = (contestant: any, assumedRating: number) => {
-    const seed = seedForRating(assumedRating, contestant.effectiveRating);
-    const targetRank = Math.sqrt(contestant.rank * seed);
-    const neededRating = rankToRating(targetRank, contestant.effectiveRating);
-    return Math.trunc((neededRating - assumedRating) / 2);
-  };
-
-  for (const contestant of contestants) {
-    contestant.rawDelta = calculateDelta(contestant, contestant.effectiveRating);
-  }
-
-  const adjustment = calculateDeltaAdjustment(contestants);
-  for (const contestant of contestants) {
-    contestant.predictedDelta = contestant.rawDelta + adjustment;
-  }
-
-  return contestants
-    .filter((contestant) => selectedHandles.has(contestant.handleKey))
-    .map((contestant) => {
-      const watched = watchedByHandle.get(contestant.handleKey);
-      const performance = calculatePerformance(contestant, calculateDelta, adjustment);
-      return {
-        handleKey: contestant.handleKey,
-        handle: watched?.handle || contestant.handle,
-        contestId: Number(watched?.contest_id),
-        contestName: watched?.contest_name || `Contest ${watched?.contest_id}`,
-        ratingUpdateTimeSeconds: numberOrNull(watched?.rating_update_time_seconds),
-        rank: contestant.rank,
-        oldRating: contestant.oldRating,
-        newRating: contestant.newRating,
-        ratingDelta: contestant.newRating - contestant.oldRating,
-        performance: Number.isFinite(performance) ? performance : MAX_RATING,
-        participantCount: contestants.length,
-      };
-    });
-}
-
-function adjustedOldRating(oldRating: number, ratingUpdateTimeSeconds: number, historyIndex: number | null = null) {
-  if (!usesModernNewAccountPolicy(ratingUpdateTimeSeconds)) return oldRating;
-  if (historyIndex != null && historyIndex >= 0 && historyIndex < NEW_ACCOUNT_HIDDEN_OFFSETS.length) {
-    return oldRating + NEW_ACCOUNT_HIDDEN_OFFSETS[historyIndex];
-  }
-  if (oldRating === 0) return NEW_DEFAULT_RATING;
-  return oldRating;
-}
-
-function newAccountDisplayBonus(ratingUpdateTimeSeconds: number, historyIndex: number | null) {
-  if (!usesModernNewAccountPolicy(ratingUpdateTimeSeconds)) return 0;
-  if (historyIndex == null || historyIndex < 0 || historyIndex >= NEW_ACCOUNT_DISPLAY_BONUSES.length) return 0;
-  return NEW_ACCOUNT_DISPLAY_BONUSES[historyIndex];
-}
-
-function usesModernNewAccountPolicy(ratingUpdateTimeSeconds: number) {
-  return Number(ratingUpdateTimeSeconds) >= NEW_ACCOUNT_POLICY_START_SECONDS;
-}
-
-function buildSeedBase(ratingCounts: Map<number, number>) {
-  const entries = Array.from(ratingCounts.entries());
-  const seedBase = new Float64Array(RATING_RANGE + 1);
-  for (let rating = MIN_RATING; rating <= MAX_RATING; rating += 1) {
-    let seed = 1;
-    for (const [opponentRating, count] of entries) {
-      seed += count * lossProbability(rating, opponentRating);
-    }
-    seedBase[rating - MIN_RATING] = seed;
-  }
-  return seedBase;
-}
-
-function lossProbability(rating: number, opponentRating: number) {
-  const diff = rating - opponentRating;
-  if (diff >= -RATING_RANGE && diff <= RATING_RANGE) {
-    return lossProbabilityCache[diff + RATING_RANGE];
-  }
-  return 1 / (1 + Math.pow(10, diff / 400));
-}
-
-function calculateDeltaAdjustment(contestants: any[]) {
-  const byRating = contestants.slice().sort((left, right) => right.effectiveRating - left.effectiveRating);
-  const totalDelta = byRating.reduce((sum, contestant) => sum + contestant.rawDelta, 0);
-  const primaryAdjustment = Math.trunc(-totalDelta / byRating.length) - 1;
-  const leaderCount = Math.min(4 * Math.round(Math.sqrt(byRating.length)), byRating.length);
-  const leaderDelta = byRating
-    .slice(0, leaderCount)
-    .reduce((sum, contestant) => sum + contestant.rawDelta + primaryAdjustment, 0);
-  const leaderAdjustment = Math.min(Math.max(Math.trunc(-leaderDelta / leaderCount), -10), 0);
-  return primaryAdjustment + leaderAdjustment;
-}
-
-function calculatePerformance(contestant: any, calculateDelta: (contestant: any, rating: number) => number, adjustment: number) {
-  if (contestant.rank === 1) return Infinity;
-  const condition = (rating: number) => calculateDelta(contestant, rating) + adjustment <= 0;
-  if (condition(MIN_RATING)) return MIN_RATING;
-  if (!condition(MAX_RATING)) return Infinity;
-  let low = MIN_RATING;
-  let high = MAX_RATING;
-  while (low < high) {
-    const mid = Math.floor((low + high) / 2);
-    if (condition(mid)) high = mid;
-    else low = mid + 1;
-  }
-  return low;
+  if (!rows.length) throw new Error('No matching rated entries');
 }
 
 async function fetchCodeforces(method: string, params: Record<string, string>) {
@@ -494,6 +324,7 @@ async function fetchCodeforces(method: string, params: Record<string, string>) {
   }
 
   const response = await fetch(url, {
+    signal: AbortSignal.timeout(13000),
     headers: {
       "Accept": "application/json",
       "User-Agent": "kokiri-blog-codeforces-lab-warmer/1.0",
@@ -505,17 +336,6 @@ async function fetchCodeforces(method: string, params: Record<string, string>) {
   if (payload.status === "FAILED") throw new Error(payload.comment || "Codeforces API failed.");
   if (payload.status !== "OK") throw new Error("Unexpected Codeforces response.");
   return payload.result;
-}
-
-async function enqueueTask(taskKey: string, taskType: string, payload: Record<string, unknown>, priority: number) {
-  const { error } = await supabase.rpc("enqueue_cf_cache_warm_task", {
-    p_task_key: taskKey,
-    p_task_type: taskType,
-    p_payload: payload,
-    p_priority: priority,
-    p_run_after: new Date().toISOString(),
-  });
-  if (error) throw new Error(`Queue enqueue failed: ${error.message}`);
 }
 
 async function upsertChunks(table: string, rows: Record<string, unknown>[], chunkSize = 500) {

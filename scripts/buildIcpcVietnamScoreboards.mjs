@@ -1,7 +1,8 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
+import { prepareBoard } from '../public/scoreboard/standings.js';
 
 import { icpcVietnamScoreboards } from '../src/data/icpcVietnamContests.js';
 
@@ -28,15 +29,21 @@ for (const entry of selected) {
 
   const html = await response.text();
   const payload = parseScoreboard(html, entry);
+  if (payload.verification.sourceFormat === 'domjudge') restoreSharedRanks(payload.teams);
+  if (entry.hasReplay) await attachReplay(payload, entry);
   validatePayload(payload);
 
   if (shouldWrite) {
     await mkdir(outputRoot, { recursive: true });
-    await writeFile(
-      resolve(outputRoot, `${entry.slug}.json`),
-      `${JSON.stringify(makePublicPayload(payload))}\n`,
-      'utf8',
-    );
+    const path = resolve(outputRoot, entry.slug + '.json');
+    const data = makePublicPayload(payload);
+    const old = await readFile(path, 'utf8').catch((error) => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    });
+    if (!old || JSON.stringify({ ...JSON.parse(old), generatedAt }) !== JSON.stringify(data)) {
+      await writeFile(path, JSON.stringify(data) + '\n', 'utf8');
+    }
   }
 
   reports.push({
@@ -76,6 +83,8 @@ function parseScoreboard(html, entry) {
     parsed = parseDomjudge(document, domjudgeRows);
   } else if (dnojRows.length > 0) {
     parsed = parseDnoj(document, dnojRows);
+  } else if (findFirst(document, (node) => hasClass(node, 'ps-team'))) {
+    parsed = parseHcmus(document);
   } else if (kattisRows.length > 0) {
     parsed = parseKattis(document, kattisRows, entry.sourceUrl);
   } else {
@@ -511,20 +520,122 @@ function parseKattis(document, rows, sourceUrl) {
   return { sourceFormat: 'kattis', problems, teams };
 }
 
+function parseHcmus(document) {
+  const rows = findAll(document, (node) =>
+    node.tagName === 'tr' && directChildren(node, 'td').some((td) => hasClass(td, 'ps-team')));
+  const headers = findAll(findFirst(document, (n) => n.tagName === 'thead'), (n) => n.tagName === 'th');
+  const problems = headers.slice(4).map((th) => {
+    const label = normalizeText(textContent(th));
+    return { id: label, label };
+  });
+  const teams = rows.map((row, sourceOrder) => {
+    const [rank, team, solved, penalty, ...cells] = directChildren(row, 'td');
+    const results = cells.map((cell, i) => {
+      const problemId = problems[i].id;
+      if (hasClass(cell, 'ps-none')) return emptyResult(problemId);
+      if (hasClass(cell, 'ps-wa')) {
+        return { ...emptyResult(problemId), status: 'failed', attempts: parseInteger(textContent(cell)) };
+      }
+      if (!hasClass(cell, 'ps-ac') && !hasClass(cell, 'ps-first')) throw new Error('Unexpected HCMUS result');
+      const top = findFirst(cell, (n) => hasClass(n, 'ps-cell-top'));
+      // This scoreboard omits the top label for solves in minute zero.
+      const acceptedMinute = top ? parseInteger(textContent(top)) : 0;
+      const attempts = parseInteger(textContent(findFirst(cell, (n) => hasClass(n, 'ps-cell-bottom'))));
+      return { problemId, status: 'solved', attempts, acceptedMinute,
+        acceptedAtSeconds: acceptedMinute * 60, firstSolve: hasClass(cell, 'ps-first') };
+    });
+    return {
+      id: 'hcmus-' + sourceOrder,
+      name: normalizeText(textContentSkipping(team, (n) => hasClass(n, 'ps-org'))),
+      organization: attribute(row, 'data-school'),
+      finalRank: parseInteger(textContent(rank)), sourceOrder, results,
+      finalSolved: parseInteger(textContent(solved)), finalPenalty: parseInteger(textContent(penalty)),
+    };
+  });
+  return { sourceFormat: 'hcmus', teams, problems };
+}
+
+function restoreSharedRanks(teams) {
+  const lastAC = (team) => Math.max(0, ...team.results.map((r) => r.acceptedMinute || 0));
+  for (const [index, team] of teams.entries()) {
+    const prev = teams[index - 1];
+    if (team.finalRank == null && prev?.finalRank != null &&
+        prev.finalSolved === team.finalSolved && prev.finalPenalty === team.finalPenalty &&
+        lastAC(prev) === lastAC(team)) {
+      team.finalRank = prev.finalRank;
+      team.ranked = true;
+    }
+  }
+}
+
+async function attachReplay(payload, entry) {
+  const name = entry.variant === 'HSGS' ? './replay-hsgs.json' : './replay.json';
+  const url = new URL(name, entry.sourceUrl);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(entry.slug + ': missing replay');
+  const input = await response.json();
+  const { teams, problems, contest } = payload;
+  if (input.duration !== contest.contestMinutes * 60 || input.problems.length !== problems.length) {
+    throw new Error(entry.slug + ': unexpected replay duration or problem list');
+  }
+  const index = new Map(teams.map((t, i) => [t.id, i]));
+  const participants = new Map(input.participations.map((p) => [p.id, index.get(p.user.username)]));
+  const seen = teams.map(() => problems.map(() => ({ attempts: 0, time: null })));
+  let previous = -1;
+  // Store only the fields the scoreboard uses, with local row and problem indices.
+  payload.runs = input.subs.map(([id, pid, score, timestamp]) => {
+    const row = participants.get(id);
+    const column = input.problems.indexOf(pid);
+    if (row == null || column < 0 || ![0, 1].includes(score) ||
+        !Number.isFinite(timestamp) || timestamp < 0 || timestamp < previous || timestamp > input.duration) {
+      throw new Error(entry.slug + ': invalid submission');
+    }
+    previous = timestamp;
+    const cell = seen[row][column];
+    if (cell.time === null) {
+      cell.attempts++;
+      if (score === 1) cell.time = Math.floor(timestamp);
+    }
+    return [row, column, score, Math.floor(timestamp)];
+  });
+  for (const [i, team] of teams.entries()) {
+    for (const [j, result] of team.results.entries()) {
+      const cell = seen[i][j];
+      if ((cell.time !== null) !== (result.status === 'solved') || cell.attempts !== result.attempts ||
+          (cell.time !== null && Math.floor(cell.time / 60) !== result.acceptedMinute)) {
+        throw new Error(entry.slug + ': replay differs from final standings at ' + i + '/' + j);
+      }
+      if (cell.time !== null) result.acceptedAtSeconds = cell.time;
+    }
+  }
+  contest.replayAccuracy = 'submissions';
+  contest.replayUrl = url.href;
+}
+
 function validatePayload(payload) {
   const { contest, problems, teams } = payload;
   if (problems.length === 0 || teams.length === 0) {
     throw new Error(`${contest.id}: empty scoreboard`);
   }
 
+  const board = prepareBoard(makePublicPayload(payload));
+  const replayed = board.compute(board.duration);
   const teamIds = new Set();
   const errors = [];
-  for (const team of teams) {
+  for (const [index,team] of teams.entries()) {
+    const row = replayed[index];
+    if (row.team.id !== String(team.id) || row.solved !== team.finalSolved ||
+        row.penalty !== team.finalPenalty || row.rank !== (team.finalRank ?? '-')) {
+      errors.push(team.id + ': replay at contest end differs from source');
+    }
     if (teamIds.has(team.id)) errors.push(`duplicate team ${team.id}`);
     teamIds.add(team.id);
     if (team.results.length !== problems.length) errors.push(`${team.id}: result count`);
 
     const solved = team.results.filter((result) => result.status === 'solved');
+    if (solved.some((r) => !Number.isInteger(r.acceptedAtSeconds) || r.acceptedAtSeconds < 0 ||
+        r.acceptedAtSeconds > contest.contestMinutes * 60 || !Number.isInteger(r.attempts) || r.attempts < 1 ||
+        r.acceptedMinute !== Math.floor(r.acceptedAtSeconds / 60))) errors.push(team.id + ': invalid AC');
     const penalty = solved.reduce(
       (sum, result) => sum + result.acceptedMinute + 20 * Math.max(0, result.attempts - 1),
       0,
@@ -543,7 +654,9 @@ function makePublicPayload(payload) {
     schemaVersion: payload.schemaVersion,
     generatedAt: payload.generatedAt,
     contest: payload.contest,
-    problems: payload.problems.map((problem) => ({
+    ...(payload.runs ? { runs: payload.runs } : {}),
+    problems: payload.problems.map((problem, i) => ({
+      firstTeamId: payload.teams.find((t) => t.results[i].firstSolve && t.ranked !== false)?.id,
       id: problem.id,
       label: problem.label,
       ...(problem.title ? { title: problem.title } : {}),

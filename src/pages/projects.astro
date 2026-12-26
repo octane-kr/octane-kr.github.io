@@ -1,5 +1,7 @@
 ---
 import BlogLayout from '../layouts/BlogLayout.astro';
+import { icpcVietnamContests } from '../data/icpcVietnamContests.js';
+const years = icpcVietnamContests.map((entry) => entry.year);
 ---
 
 <BlogLayout title="Toys" description="직접 만든 작은 도구와 아카이브">
@@ -13,7 +15,7 @@ import BlogLayout from '../layouts/BlogLayout.astro';
         <div class="project-entry-main">
           <a href="/projects/icpc-vietnam/">베트남 ICPC 아카이브</a>
           <p>
-            베트남 ICPC 대회의 VNOJ 업솔빙과 시점별 스코어보드를 모았습니다.
+            {Math.min(...years)}–{Math.max(...years)}년 베트남 ICPC 대회의 VNOJ 업솔빙과 시점별 스코어보드를 모았습니다.
           </p>
         </div>
       </article>
@@ -32,8 +34,7 @@ import BlogLayout from '../layouts/BlogLayout.astro';
         <div class="project-entry-main">
           <a href="/codeforces-lab/">Codeforces Lab</a>
           <p>
-            여러 핸들의 공개 레이팅 기록을 비교하고, 아무도 치지 않은 셋과
-            추정 퍼포먼스, 맞대결 기록을 확인합니다.
+            <a href="/codeforces-lab/#fresh">안 친 셋</a> · <a href="/codeforces-lab/#rating">레이팅</a> · <a href="/codeforces-lab/#performance">퍼포먼스</a> · <a href="/codeforces-lab/#head">맞대결</a>
           </p>
         </div>
       </article>
@@ -80,6 +81,7 @@ import BlogLayout from '../layouts/BlogLayout.astro';
     letter-spacing: 0;
   }
 
+  .project-entry p a { font: inherit; text-underline-offset: 4px; text-decoration: underline; text-decoration-color: var(--line); }
   .project-entry a:hover {
     color: var(--link);
   }

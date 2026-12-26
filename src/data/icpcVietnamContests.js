@@ -5,17 +5,35 @@ const board = (slug, sourcePath, variant = '') => ({
   slug,
   sourceUrl: /^https?:\/\//u.test(sourcePath) ? sourcePath : `${ARCHIVE_ROOT}/${sourcePath}`,
   variant,
+  preliminary: ['2022-southern', '2023-southern', '2025-southern'].includes(slug),
+  hasReplay: /^(2025|2026)-(regional(-hsgs)?|national|northern|central)$/.test(slug),
 });
 
-const contest = (year, stage, upsolveSlug, scoreboards) => ({
+const contest = (year, stage, upsolveSlug, scoreboards, contestMinutes = 300) => ({
   year,
   stage,
   upsolveUrl: `${UPSOLVE_ROOT}/${upsolveSlug}`,
-  contestMinutes: 300,
+  contestMinutes,
   scoreboards,
 });
 
 export const icpcVietnamContests = [
+  contest(2026, 'Regional', 'icpc26_regional', [
+    board('2026-regional', '2026/regional/scoreboard.html'),
+    board('2026-regional-hsgs', '2026/regional/scoreboard-hsgs.html', 'HSGS'),
+  ]),
+  contest(2026, 'National', 'icpc26_na', [
+    board('2026-national', '2026/national/scoreboard.html'),
+  ]),
+  contest(2026, 'Northern', 'icpc26_mb', [
+    board('2026-northern', '2026/northern/scoreboard.html'),
+  ]),
+  contest(2026, 'Southern', 'icpc26_mn', [
+    board('2026-southern', '2026/southern/scoreboard.html'),
+  ]),
+  contest(2026, 'Central', 'icpc26_mt', [
+    board('2026-central', '2026/central/scoreboard.html'),
+  ]),
   contest(2025, 'Regional', 'icpc25_regional', [
     board('2025-regional', '2025/regional/scoreboard.html'),
     board('2025-regional-hsgs', '2025/regional/scoreboard-hsgs.html', 'HSGS'),
@@ -25,10 +43,13 @@ export const icpcVietnamContests = [
   ]),
   contest(2025, 'Central', 'icpc25_mt', [
     board('2025-central', '2025/central/scoreboard.html'),
-  ]),
+  ], 315),
+  contest(2025, 'Southern', 'icpc25_mn', [
+    board('2025-southern', '2025/southern/scoreboard.html'),
+  ], 315),
   contest(2025, 'Northern', 'icpc25_mb', [
     board('2025-northern', '2025/northern/scoreboard.html'),
-  ]),
+  ], 310),
   contest(2024, 'Regional', 'icpc24_regional', [
     board('2024-regional', '2024/regional/scoreboard.html'),
     board('2024-regional-hsgs', '2024/regional/scoreboard-hsgs.html', 'HSGS'),
@@ -72,7 +93,7 @@ export const icpcVietnamContests = [
   ]),
   contest(2022, 'Southern', 'icpc22_mn', [
     board('2022-southern', '2022/southern/scoreboard.html'),
-  ]),
+  ], 330),
   contest(2021, 'Regional', 'icpc21_regional_m', [
     board('2021-regional', '2021/regional/scoreboard.html'),
   ]),
@@ -84,7 +105,7 @@ export const icpcVietnamContests = [
   ]),
   contest(2021, 'Central', 'icpc21_mt', [
     board('2021-central', '2021/central/scoreboard.html'),
-  ]),
+  ], 330),
   contest(2021, 'Northern', 'icpc21_mb', [
     board('2021-northern', '2021/northern/scoreboard.html'),
   ]),

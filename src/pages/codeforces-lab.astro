@@ -1,6 +1,7 @@
 ---
 import BlogLayout from '../layouts/BlogLayout.astro';
 
+import engineUrl from '../../supabase/functions/_shared/performance.js?url';
 const description =
   'Codeforces 공개 데이터를 이용해 안 친 셋, 레이팅 그래프, 추정 퍼포먼스, 맞대결 기록을 확인하는 도구.';
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
@@ -25,7 +26,7 @@ const codeforcesCacheConfig =
       </p>
     </header>
 
-    <section class="cf-tool" aria-label="Codeforces 분석 도구" data-cf-lab>
+    <section class="cf-tool" aria-label="Codeforces 분석 도구" data-cf-lab data-engine={engineUrl}>
       <form class="cf-handle-form" data-handle-form>
         <label class="cf-field cf-handle-field">
           <span>핸들</span>
@@ -45,21 +46,17 @@ const codeforcesCacheConfig =
       <details class="cf-help">
         <summary>사용법</summary>
         <div>
-          <p>핸들은 쉼표나 줄바꿈으로 구분하며, 한 번에 최대 12개까지 불러올 수 있습니다.</p>
-          <p>안 친 셋은 선택한 제출 범위만 검사합니다. 그래프의 점은 마우스를 올리거나 키보드로 초점을 옮기면 자세히 볼 수 있습니다.</p>
+          <p>핸들은 쉼표나 줄바꿈으로 구분해 최대 12개까지 입력할 수 있습니다.</p>
+          <p>안 친 셋은 전체 레이팅 기록과 선택한 범위의 공개 제출을 확인합니다. 그래프는 점을 누르면 고정되고, 범례를 누르면 해당 핸들이 강조됩니다. 맞대결은 둘 이상이 함께 참가한 레이팅 대회를 비교합니다.</p>
         </div>
       </details>
 
-      <p class="cf-status" data-status aria-live="polite" hidden></p>
+      <div class="cf-run" data-run hidden><span data-status aria-live="polite"></span><button type="button" data-stop hidden>중지</button></div>
 
-      <section class="cf-section" aria-labelledby="cf-users-title" data-users-section hidden>
-        <div class="cf-section-head">
-          <h2 id="cf-users-title">불러온 핸들</h2>
-        </div>
-        <div class="cf-user-list" data-user-list>
-          <p class="cf-empty"></p>
-        </div>
-      </section>
+      <details class="cf-users" data-users-section hidden>
+        <summary data-user-summary></summary>
+        <div class="cf-user-list" data-user-list></div>
+      </details>
 
       <nav class="cf-tabs" aria-label="기능 선택" role="tablist">
         <button id="cf-tab-fresh" class="cf-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="cf-panel-fresh" data-cf-tab="fresh">안 친 셋</button>
@@ -71,9 +68,9 @@ const codeforcesCacheConfig =
       <section id="cf-panel-fresh" class="cf-section cf-tab-panel is-active" aria-labelledby="cf-tab-fresh" data-cf-panel="fresh">
         <div class="cf-section-head">
           <p class="cf-panel-intro">
-            선택한 제출 범위에서 참가 흔적이 없는 종료 대회를 찾습니다. 범위 밖의 과거 제출은 판정하지 않습니다.
+            레이팅 기록이나 조회 범위 안의 제출이 있는 대회는 제외합니다. 문제만 읽었다면 목록에 남습니다.
           </p>
-          <button type="button" data-find-fresh>대회 찾기</button>
+
         </div>
 
         <div class="cf-filter-grid">
@@ -92,11 +89,11 @@ const codeforcesCacheConfig =
             <div class="cf-duration-fields">
               <label class="cf-field cf-small-field">
                 <span>최소 시간</span>
-                <input data-gym-min type="text" inputmode="numeric" placeholder="HH:MM" />
+                <input data-gym-min type="text" placeholder="시간:분" />
               </label>
               <label class="cf-field cf-small-field">
                 <span>최대 시간</span>
-                <input data-gym-max type="text" inputmode="numeric" placeholder="HH:MM" />
+                <input data-gym-max type="text" placeholder="시간:분" />
               </label>
             </div>
           </fieldset>
@@ -106,19 +103,25 @@ const codeforcesCacheConfig =
             <label class="cf-field cf-small-field">
               <span>범위</span>
               <select data-scan-depth>
-                <option value="standard" selected>최근 20,000개</option>
+                <option value="standard">최근 20,000개</option>
                 <option value="quick">최근 1,000개</option>
                 <option value="careful">최근 100,000개</option>
-                <option value="complete">전체</option>
+                <option value="complete" selected>공개 제출 전체</option>
               </select>
             </label>
             <label class="cf-field cf-small-field">
-              <span>결과 수</span>
+              <span>한 번에 표시</span>
               <input data-fresh-limit type="number" min="5" max="200" value="40" />
             </label>
           </fieldset>
         </div>
 
+        <div class="cf-form-actions"><button type="button" data-find-fresh>대회 찾기</button></div>
+        <div class="cf-inline-controls" data-browse hidden>
+          <label class="cf-field"><span>대회명</span><input type="search" data-fresh-name /></label>
+          <label class="cf-field"><span>연도</span><select data-fresh-year></select></label>
+          <label class="cf-field"><span>정렬</span><select data-fresh-order><option value="new">최신순</option><option value="old">오래된 순</option><option value="short">짧은 순</option><option value="long">긴 순</option></select></label>
+        </div>
         <div class="cf-table-wrap" data-fresh-results></div>
       </section>
 
@@ -143,7 +146,7 @@ const codeforcesCacheConfig =
       <section id="cf-panel-performance" class="cf-section cf-tab-panel" aria-labelledby="cf-tab-performance" data-cf-panel="performance" hidden>
         <div class="cf-section-head">
           <p class="cf-panel-intro">
-            공개 레이팅 변동으로 역산한 추정치입니다. 기간을 비우면 전체 rated contest를 봅니다.
+            퍼포먼스는 추정치입니다. 기간을 비우면 전체 기록을 봅니다.
           </p>
           <div class="cf-inline-controls">
             <label class="cf-field cf-small-field">
@@ -164,8 +167,13 @@ const codeforcesCacheConfig =
       </section>
 
       <section id="cf-panel-head" class="cf-section cf-tab-panel" aria-labelledby="cf-tab-head" data-cf-panel="head" hidden>
+        <div class="cf-inline-controls" data-head-filters hidden>
+          <label class="cf-field cf-small-field"><span>시작일</span><input type="date" data-head-start /></label>
+          <label class="cf-field cf-small-field"><span>종료일</span><input type="date" data-head-end /></label>
+        </div>
+        <div data-matrix></div>
         <div data-head-to-head>
-          <p class="cf-empty">핸들 두 개를 불러오면 함께 친 rated contest를 비교합니다.</p>
+          <p class="cf-empty">핸들을 두 개 이상 불러오면 함께 참가한 레이팅 대회를 비교합니다.</p>
         </div>
       </section>
     </section>
@@ -174,7 +182,7 @@ const codeforcesCacheConfig =
   <script define:vars={{ codeforcesCacheConfig }}>
     window.CodeforcesLabCache = codeforcesCacheConfig;
   </script>
-  <script is:inline src="/codeforces-lab/app.js"></script>
+  <script is:inline type="module" src={'/codeforces-lab/app.js?v=' + Date.now().toString(36)}></script>
 </BlogLayout>
 
 <style is:global>
@@ -187,7 +195,7 @@ const codeforcesCacheConfig =
   }
 
   .cf-heading {
-    max-width: 820px;
+    max-width: none;
     margin-bottom: 28px;
     padding-bottom: 24px;
     border-bottom: 1px solid var(--line);
@@ -207,7 +215,7 @@ const codeforcesCacheConfig =
 
   .cf-tool {
     display: grid;
-    gap: 26px;
+    gap: 18px;
     min-width: 0;
     margin-bottom: 52px;
   }
@@ -307,6 +315,25 @@ const codeforcesCacheConfig =
     opacity: 0.6;
   }
 
+  .cf-tool [hidden] { display: none !important; }
+  .cf-users { min-width: 0; font-size: 14px; }
+  .cf-users summary { cursor: pointer; overflow-wrap: anywhere; }
+  .cf-users[open] summary { margin-bottom: 12px; }
+  .cf-run { position: sticky; z-index: 3; top: 0; background: var(--bg); padding-block: 6px; display: flex; gap: 16px; align-items: center; font-size: 14px; }
+  .cf-run [data-stop], .cf-form-actions button, .cf-tool [data-load-performance], .cf-tool .cf-more {
+    border-bottom: 1px solid; font-weight: 650;
+  }
+  .cf-matrix { overflow-x: auto; }
+  .cf-matrix table { min-width: 0; width: auto; }
+  .cf-matrix th:first-child { position: sticky; left: 0; background: white; z-index: 1; }
+  .cf-matrix td, .cf-matrix th { text-align: center; white-space: nowrap; }
+  .cf-matrix button { color: var(--link); min-height: 30px; }
+  .cf-matrix button[aria-pressed=true] { font-weight: 800; border-color: currentColor; }
+  .cf-more { margin: 10px 0; }
+  .cf-tool [data-head-to-head] { min-width: 0; display: grid; gap: 14px; }
+  .cf-tool .cf-legend button[aria-pressed=true] { color: var(--text); font-weight: 750; border-color: currentColor; }
+  .cf-chart svg { touch-action: pan-y; }
+  .cf-tool .cf-chart-tooltip { max-height: 90%; overflow: hidden; }
   .cf-status {
     margin: -10px 0 0;
     color: var(--muted);
@@ -375,7 +402,7 @@ const codeforcesCacheConfig =
     display: grid;
     gap: 14px;
     min-width: 0;
-    padding-top: 22px;
+    padding-top: 6px;
   }
 
   .cf-section-head {
@@ -446,7 +473,7 @@ const codeforcesCacheConfig =
     max-width: 100%;
     border-top: 1px solid var(--text);
     border-bottom: 1px solid var(--line);
-    overflow-x: auto;
+    overflow: visible;
     padding: 10px 0 8px;
   }
 
@@ -491,7 +518,7 @@ const codeforcesCacheConfig =
 
   .cf-chart svg {
     display: block;
-    min-width: 720px;
+    min-width: 0;
     width: 100%;
     height: auto;
   }
@@ -507,6 +534,11 @@ const codeforcesCacheConfig =
     font-size: 12px;
   }
 
+  .cf-point-details:not(:empty) { margin-top: 14px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; overflow-wrap: anywhere; }
+  .cf-point-details a { text-decoration: underline; text-underline-offset: 3px; }
+  .cf-point-details button { margin-left: 16px; }
+  .cf-point-details p { margin: 5px 0 0; }
+  .cf-inline-controls > select { background: var(--bg); color: var(--text); border: 0; border-bottom: 1px solid var(--line); padding: 6px 0; font: inherit; }
   .cf-legend {
     display: flex;
     flex-wrap: wrap;
@@ -516,7 +548,7 @@ const codeforcesCacheConfig =
     font-size: 13px;
   }
 
-  .cf-legend span {
+  .cf-legend button {
     display: inline-flex;
     gap: 6px;
     align-items: center;
@@ -663,11 +695,12 @@ const codeforcesCacheConfig =
       font-size: 31px;
     }
 
-    .cf-handle-form,
     .cf-filter-grid {
       grid-template-columns: 1fr;
     }
 
+    .cf-handle-form { grid-template-columns: minmax(0,1fr) auto; gap: 13px; }
+    .cf-tool { gap: 18px; }
     .cf-form-actions,
     .cf-inline-controls {
       align-items: baseline;

@@ -2,6 +2,24 @@
 
 Started: 2026-06-25.
 
+## Current behavior (2026-12-26)
+
+- Public migrations must never contain the private watch list or per-handle seeds.
+  The recurring job reads the private configuration. It revisits histories and
+  contest lists after 12 hours and profile metadata after a day. Each dispatch
+  is authorized by a short-lived, single-use ticket. Job completion and refreshed
+  rows, rather than cron invocation counts, are the operational checks.
+- Version 2 uses supabase/functions/_shared/performance.js on the server and
+  in the Astro build. The comparison group cannot change the opponent field.
+  The calculation remains an estimate. Recompute changed or missing points
+  and check recent rounds for corrections. Keep old versions separate.
+- The frontend queries derived points only for participating handles per round,
+  retains completed points on cancellation, and checks expanded date ranges.
+  The default fresh search follows public submissions until exhausted, then
+  reuses completed contest IDs when a subsequent scan reaches the previous head.
+- Verify node --test scripts/toys.test.mjs and npm.cmd run build. Check all
+  four tabs on desktop and mobile. The earlier entries below are historical.
+
 ## Working Rules
 
 - Keep all edits inside `C:\octane\Project\2026May blog`.
