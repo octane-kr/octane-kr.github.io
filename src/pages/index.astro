@@ -1,7 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import portrait from '../assets/taein-oh.png';
+import profile from '../data/profile.json';
 import ProfileLayout from '../layouts/ProfileLayout.astro';
+
+const academicCV = profile.documents.academic;
 ---
 
 <ProfileLayout title="Taein Oh">
@@ -29,7 +32,10 @@ import ProfileLayout from '../layouts/ProfileLayout.astro';
               I am currently studying <span class="profile-keep-together">parameterized graph algorithms</span>.
             </span>
           </p>
-          <p>Email: octanec8h18 (at) kaist . ac . kr</p>
+          <p>
+            Email: octanec8h18 (at) kaist . ac . kr<br />
+            <a href={`/cv/${academicCV.filename}`} type="application/pdf">{academicCV.label}</a>
+          </p>
         </div>
       </div>
 
