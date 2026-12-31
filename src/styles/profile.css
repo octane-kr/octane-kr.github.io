@@ -139,6 +139,7 @@ body.profile-shell {
 }
 
 .profile-bio {
+  container-type: inline-size;
   max-width: 560px;
   margin-top: 30px;
   font-size: 16px;
@@ -146,18 +147,32 @@ body.profile-shell {
 
 .profile-bio p {
   margin: 0;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .profile-bio p + p {
   margin-top: 16px;
 }
 
+.profile-bio-line,
+.profile-bio-appointment {
+  display: block;
+}
+
+@container (max-width: 520px) {
+  .profile-bio-line {
+    display: inline;
+  }
+
+  .profile-bio-appointment {
+    margin-top: 16px;
+  }
+}
+
 .profile-bio a {
   color: var(--profile-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
-  white-space: nowrap;
 }
 
 .profile-bio a:hover {
