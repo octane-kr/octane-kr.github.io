@@ -1,4 +1,5 @@
 ---
+import profile from '../data/profile.json';
 import '../styles/profile.css';
 
 const {
@@ -50,6 +51,7 @@ const activeSection = pathname === '/'
           >
             Teaching
           </a>
+          <a href={`/cv/${profile.documents.academic.filename}`} type="application/pdf">CV</a>
         </nav>
       </div>
     </header>
