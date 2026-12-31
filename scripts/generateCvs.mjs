@@ -18,7 +18,7 @@ function sectionTex(section, variant) {
     const date = tex(record.pdfDate ?? record.date).replace(/\b(Spring|Summer|Fall|Winter|Jan\.|Feb\.|Mar\.|Apr\.|May|Jun\.|Jul\.|Aug\.|Sep\.|Oct\.|Nov\.|Dec\.) (\d{4})/g, '$1~$2');
     const resultText = record.pdfResult ?? record.result;
     const result = resultText ? `${resultText}${record.team && !section.omitTeam ? `; ${record.team}` : ''}` : '';
-    const details = section.omitDetails ? [] : (record.pdfDetails ?? record.details ?? []);
+    const details = section.omitDetails && !section.includeDetailsFor?.includes(id) ? [] : (record.pdfDetails ?? record.details ?? []);
     const description = [result, ...details].filter(Boolean).map(tex).join('\\newline ');
     if (variant === 'academic' && section.layout === 'subjects') {
       text += `\\cvitem{${title}}{${description}}\n`;

@@ -1,10 +1,10 @@
 {
-  "updated": "2026-11-24",
+  "updated": "2026-12-31",
   "name": "Taein Oh",
   "summary": "M.S. student in the School of Computing at KAIST.",
   "email": "octanec8h18@kaist.ac.kr",
   "website": "https://ohtae.in/",
-  "interests": ["Competitive programming", "Structural graph theory", "Algorithmic graph theory"],
+  "interests": ["Competitive programming", "Structural graph theory", "Parameterized graph algorithms"],
   "records": {
     "masters": {
       "title": "Korea Advanced Institute of Science and Technology (KAIST)",
@@ -17,6 +17,11 @@
       "details": ["B.S. in Mathematical Sciences and Computing (Double Major)"]
     },
     "high-school": {"title": "Seoul Science High School", "date": "", "details": ["32nd graduating class"], "pdfDetails": []},
+    "dimag": {
+      "title": "Student Researcher, IBS Discrete Mathematics Group (DIMAG)",
+      "date": "Jan. 2027 (expected)",
+      "details": []
+    },
     "individual-study": {
       "title": "Individual Study (CS.91100), KAIST",
       "date": "Spring 2025–Spring 2026",
@@ -32,7 +37,8 @@
     },
     "ps-head-ta": {
       "title": "Head Teaching Assistant (lecturer), CS.20002 Problem Solving", "koreanTitle": "문제해결기법", "date": "Fall 2026",
-      "details": ["Korea Advanced Institute of Science and Technology (KAIST)"]
+      "details": ["Korea Advanced Institute of Science and Technology (KAIST)", "Set problems for the final examination."],
+      "pdfDetails": ["KAIST; final-exam problem setting."]
     },
     "automata-ta": {
       "title": "Teaching Assistant, CS.30202 Formal Languages and Automata", "koreanTitle": "형식언어 및 오토마타", "date": "Fall 2026",
@@ -103,6 +109,7 @@
     "fkmo": {"title": "Final Korean Mathematical Olympiad (FKMO)", "result": "Encouragement Award", "date": "2021"},
     "kmo-high": {"title": "Korean Mathematical Olympiad (KMO), High School Division", "result": "Gold Award, First Round; Silver Award, Second Round", "date": "2019"},
     "kmo-middle": {"title": "Korean Mathematical Olympiad (KMO), Middle School Division", "result": "Silver Award, First Round; Gold Award, Second Round", "date": "2018"},
+    "kias-38": {"title": "38th KIAS Combinatorics Workshop", "date": "Dec. 21–23, 2026", "details": ["Participant; Shilla Stay Haeundae, Busan, Korea."]},
     "summer-school": {"title": "Summer School on Combinatorics and Algorithms", "date": "Aug. 10–14, 2026", "details": ["Participant; KAIST, Daejeon, Korea."]},
     "kscw": {"title": "Korean Student Combinatorics Workshop (KSCW2026)", "date": "Jul. 27–31, 2026", "details": ["Participant; Gongju Hanok Village, Gongju, Korea."]},
     "lunatic": {"title": "Member, KAIST Street Dance Club Lunatic", "date": "2023–2025", "details": ["Locking practice team leader, Fall 2024."]},
@@ -110,6 +117,7 @@
   },
   "about": [
     {"id": "education", "title": "Education", "groups": [{"style": "items", "ids": ["masters", "bachelors", "high-school"]}]},
+    {"id": "appointments", "title": "Research Appointment", "groups": [{"style": "items", "ids": ["dimag"]}]},
     {"id": "research", "title": "Study & Coursework", "groups": [
       {"style": "items", "ids": ["individual-study"]},
       {"title": "Selected Coursework", "style": "items", "ids": ["math-coursework", "theory-coursework"]}
@@ -124,16 +132,16 @@
       {"style": "items", "ids": ["university-math"]},
       {"title": "Pre-University Awards", "style": "list", "ids": ["koi", "re-math", "graduation-math", "fkmo", "kmo-high", "kmo-middle"]}
     ]},
-    {"id": "academic-activities", "title": "Academic Activities", "groups": [{"style": "items", "ids": ["summer-school", "kscw"]}]},
+    {"id": "academic-activities", "title": "Academic Activities", "groups": [{"style": "items", "ids": ["kias-38", "summer-school", "kscw"]}]},
     {"id": "arts", "title": "Arts & Activities", "groups": [{"style": "items", "ids": ["lunatic", "ghuttos"]}]}
   ],
   "profiles": [
     {"id": "icpc", "label": "ICPC", "url": "https://icpc.global/ICPCID/DSTKB8C1U659", "description": "Official contest participation and results"},
     {"id": "codeforces", "label": "Codeforces", "url": "https://codeforces.com/profile/octane", "description": "Peak: International Master (2368)"},
-    {"id": "atcoder", "label": "AtCoder", "url": "https://atcoder.jp/users/octanec8h18", "description": "Peak: 1 Kyu (1948)"},
+    {"id": "atcoder", "label": "AtCoder", "url": "https://atcoder.jp/users/octanec8h18", "description": "Peak: 1 Kyu (1962)"},
     {"id": "doj", "label": "DOJ", "url": "https://doj.kr/ko/user/octane", "description": "Peak: Candidate Master (1823)"},
     {"id": "boj", "label": "Baekjoon", "url": "https://www.acmicpc.net/user/octane", "description": "1,338 problems solved"},
-    {"id": "solved", "label": "solved.ac", "url": "https://solved.ac/profile/octane", "description": "Ruby V (2766)"}
+    {"id": "solved", "label": "solved.ac", "url": "https://solved.ac/profile/octane", "description": "Ruby V (2762)"}
   ],
   "documents": {
     "academic": {
@@ -141,11 +149,12 @@
       "pages": [
         [
           {"title": "Education", "ids": ["masters", "bachelors"]},
-          {"title": "Research Interests", "text": "Structural graph theory; algorithmic graph theory."},
+          {"title": "Research Appointment", "ids": ["dimag"]},
+          {"title": "Research Interests", "text": "Structural graph theory; parameterized graph algorithms."},
           {"title": "Supervised Study", "ids": ["individual-study"]},
           {"title": "Selected Coursework", "ids": ["math-coursework", "theory-coursework"], "layout": "subjects"},
-          {"title": "Teaching (KAIST)", "ids": ["ps-head-ta", "automata-ta", "ps-ta"], "omitDetails": true},
-          {"title": "Schools & Workshops (participant)", "ids": ["summer-school", "kscw"], "omitDetails": true},
+          {"title": "Teaching (KAIST)", "ids": ["ps-head-ta", "automata-ta", "ps-ta"], "omitDetails": true, "includeDetailsFor": ["ps-head-ta"]},
+          {"title": "Schools & Workshops (participant)", "ids": ["kias-38", "summer-school", "kscw"], "omitDetails": true},
           {"title": "Selected Honors & Awards", "ids": ["hcmc", "university-math", "re-math", "graduation-math"], "compact": true, "omitTeam": true}
         ]
       ]
@@ -155,11 +164,12 @@
       "pages": [
         [
           {"title": "Education", "ids": ["masters", "bachelors", "high-school"]},
-          {"title": "Supervised Study", "ids": ["individual-study"]},
+          {"title": "Research Appointment", "ids": ["dimag"]},
           {"title": "Selected Programming Contest Results", "ids": ["icpc-seoul-2026", "run-mock-2026", "icpc-korea-2026", "sw-it", "soong-ko-han", "apac", "hcmc"]},
           {"title": "Finals & Qualifications", "ids": ["scpc", "acpc", "ucpc", "ucpc-qualification", "seoul", "mobis", "nypc"], "compact": true}
         ],
         [
+          {"title": "Supervised Study", "ids": ["individual-study"]},
           {"title": "Teaching & Mentoring", "ids": ["ps-head-ta", "automata-ta", "ps-ta", "run-study"]},
           {"title": "Leadership & Service", "ids": ["contest-service", "favely", "proctor", "gink", "run-vp"]},
           {"title": "Arts & Activities", "ids": ["lunatic", "ghuttos"]},

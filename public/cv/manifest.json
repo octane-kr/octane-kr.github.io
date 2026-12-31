@@ -1,16 +1,16 @@
 {
-  "updated": "2026-11-24",
-  "sourceSha256": "d32670671f4c083ffd603e201671a9cf3154f1dfe12334283fed30a8a16a1b99",
+  "updated": "2026-12-31",
+  "sourceSha256": "28339dbe1491258a8043a6f1a5fad5a12cd593a36cbc41f9d343d78ffbeab7eb",
   "files": {
     "academic": {
       "filename": "taein-oh-academic-cv.pdf",
-      "sha256": "c45bbe689cc73e130251f80707eb93efd10efccb59822346fa8254e4fd45ec2a",
+      "sha256": "9395ef0fc4c2d11aca06998cb809e0f50dc69f61cacdf5a758285bc729bea19f",
       "pages": 1,
       "template": "docs/cv/templates/academic.tex"
     },
     "general": {
       "filename": "taein-oh-general-cv.pdf",
-      "sha256": "0ced5f3f57788024d1148ef7aa2e98d2f1e9b71e0abb4be84f5a7691f522cc46",
+      "sha256": "658fcbddf35ca7e5bf954cc2598f2b450760a04b7d692210beb8d65866b2e84d",
       "pages": 2,
       "template": "docs/cv/templates/general.tex"
     }

@@ -8,6 +8,9 @@ career facts into templates. The `about` and `documents` arrays select, group,
 and order records for each audience. An intentionally omitted CV item is still
 available in the shared source and About.
 
+PDF sections may use `includeDetailsFor` alongside `omitDetails` to retain a
+specific record's brief `pdfDetails` without repeating every institution line.
+
 The public domain is `https://ohtae.in/`. Keep `website` in the profile data,
 Astro's `site`, and `public/CNAME` consistent. Verify CV downloads on this domain.
 
@@ -362,6 +365,38 @@ snapshot to Ruby V (2766); 1,580 problems solved. Keep the separate author-provi
 BOJ tally of 1,338 solved, 1 authored, and 36 reviewed. These are different
 platform counters; do not infer how the 242-problem difference is composed.
 Preserve all career records, document selections, and the existing About design.
+
+## Profile refresh (2026-12-31)
+
+The author approved the CV update after reviewing the missing records and the
+current online-profile values. Synchronize About and both PDFs with the existing
+Home and Activities records; do not treat the AI Math posts as publications or
+independently verified research results.
+
+- Add Student Researcher, IBS Discrete Mathematics Group (DIMAG), with
+  `Jan. 2027 (expected)`. This matches the Home position, not a claim that the
+  appointment has already started. Do not infer an end date, supervisor, or duties.
+- Align Academic CV and About research interests with the Home wording:
+  structural graph theory and parameterized graph algorithms. About retains
+  competitive programming as an additional interest.
+- Add the 38th KIAS Combinatorics Workshop, December 21-23, 2026, as a participant
+  entry in About and Academic CV, matching the existing Activities record. The
+  audit disclosed that the event identity had originally been inferred; the
+  author then approved this update. Do not imply a talk or invited participation.
+  Event dates and venue: https://symposia.kias.re.kr/the-38th-kias-combinatorics/page/r38
+- Add final-exam problem setting under the existing Fall 2026 CS.20002 Head TA
+  role. Public DOJ problems 1866, 1892, and 1896 identify octane as author and
+  KAIST CS.20002 Final Exam Open Contest as their source. Keep this one brief
+  duty line, not a second teaching appointment or a count of all DOJ problems.
+- AtCoder's public profile reports highest rating 1962, 1 Kyu. The authenticated
+  solved.ac v4 lookup on December 31 reports tier 26 (Ruby V), rating 2762.
+  Preserve the omission of solved.ac solve totals and BOJ authored/reviewed counts.
+  Codeforces peak 2368 and DOJ peak 1823 remain unchanged; the BOJ solved count
+  retains the author's last supplied snapshot, not a fresh verification.
+- Keep all prior CV selections. Academic uses the same moderncv style and 11pt
+  font with modestly expanded text-area margins (geometry scale 0.88). General
+  moves Supervised Study to the start of page 2 to retain two pages after the
+  new appointment; no existing credential is dropped.
 
 ## Templates
 

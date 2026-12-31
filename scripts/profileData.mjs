@@ -23,6 +23,10 @@ export function loadProfile() {
     if (!/^[a-z0-9-]+\.pdf$/.test(document.filename)) throw new Error('Invalid CV filename');
     for (const page of document.pages) for (const section of page) {
       section.ids?.forEach(requireRecord);
+      for (const id of section.includeDetailsFor ?? []) {
+        requireRecord(id);
+        if (!section.ids?.includes(id)) throw new Error(`Detail override outside section: ${id}`);
+      }
       for (const id of section.profiles ?? []) {
         if (!profile.profiles.some((entry) => entry.id === id)) throw new Error(`Unknown profile link: ${id}`);
       }
