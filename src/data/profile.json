@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "name": "Taein Oh",
   "summary": "M.S. student in the School of Computing at KAIST.",
   "email": "octanec8h18@kaist.ac.kr",
@@ -19,7 +19,8 @@
     "high-school": {"title": "Seoul Science High School", "date": "", "details": ["32nd graduating class"], "pdfDetails": []},
     "dimag": {
       "title": "Student Researcher, IBS Discrete Mathematics Group (DIMAG)",
-      "date": "Jan. 2027 (expected)",
+      "date": "Jan. 2027–present",
+      "pdfDate": "Jan. 2027 - present",
       "details": []
     },
     "individual-study": {
