@@ -398,6 +398,21 @@ independently verified research results.
   moves Supervised Study to the start of page 2 to retain two pages after the
   new appointment; no existing credential is dropped.
 
+## DIMAG appointment active (2027-01-01)
+
+The author supplied https://dimag.ibs.re.kr/members/. The current live page
+lists Taein Oh under Student Researchers, with `Graduate Student (2027.1-)`,
+KAIST School of Computing since September 2026, and advisor Sebastian
+Wiederrecht. The initial search-tool copy was stale; a direct request to the
+same official URL confirmed the current listing.
+
+Replace the expected appointment in Home, About, and both CVs with
+`Jan. 2027 - present`, and use present tense in the Home introduction. Retain
+the existing Student Researcher title, consistent with the official category.
+The source gives the starting month, not a separately established starting day.
+Do not add an office, another email address, new duties, or a different advisor.
+All other December 31 selections and statistics remain unchanged.
+
 ## Templates
 
 - Academic: moderncv's `classic` style, black, roman font, from its standard
